@@ -119,7 +119,23 @@ function toast(message, kind = 'success') {
 }
 
 async function refresh({ render = true } = {}) {
-  state.snapshot = await api.getSnapshot();
+  const snapshot = await api.getSnapshot();
+  const legionNames = new Map([
+    ['l1', 'Đoàn Mid'],
+    ['l2', 'Đoàn Cánh'],
+    ['l4', 'Đoàn Trụ'],
+    ['l3', 'Đoàn Cơ Động']
+  ]);
+  const orderedLegionIds = [...legionNames.keys()];
+  state.snapshot = {
+    ...snapshot,
+    legions: [
+      ...orderedLegionIds.flatMap((id) => snapshot.legions
+        .filter((legion) => legion.id === id)
+        .map((legion) => ({ ...legion, name: legionNames.get(id) }))),
+      ...snapshot.legions.filter((legion) => !legionNames.has(legion.id))
+    ]
+  };
   if (render) renderPage();
 }
 
