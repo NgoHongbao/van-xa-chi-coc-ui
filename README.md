@@ -13,16 +13,15 @@ Guild Manager là web quản lý đội hình bang theo phong cách dark gaming 
 - Search Member ổn định; Faction Color lấy từ data/API; Toái Mộng `#4adede`.
 - Member Note, PT Note màu, screenshot toàn trang và từng Đoàn.
 - Sidebar collapse/expand; khi ẩn main content full width.
-- Mock API/LocalStorage và Node.js + Express backend JSON đều được giữ.
-- Backend chưa kết nối MongoDB.
+- Trang đăng nhập dùng Node.js, Express và MongoDB. Dữ liệu mẫu phục vụ phát triển giao diện.
 
 ## Render sleep / wake UX
 
-Khi `API_MODE: 'backend'`, frontend gọi `GET /api/health` trước khi load dữ liệu.
+Khi đã có phiên, trang gọi trực tiếp `GET /api/snapshot` để xác thực phiên và tải đội hình. Máy chủ cục bộ ở cổng 3001 không cần đánh thức Render.
 
-- Trong lúc Render đang wake: hiển thị **“Đang kết nối đến server...”** / **“Server đang khởi động, vui lòng chờ một chút...”**.
-- Health check và các GET request có retry tự động, tối đa 3 lần retry, cách nhau khoảng 2.5 giây.
-- Nếu vẫn thất bại: hiển thị **“Không thể kết nối đến server. Vui lòng thử lại.”** và nút **Thử lại**.
+- Khi đăng nhập, nút hiển thị **Đang kết nối…** hoặc **Đang chờ máy chủ…**.
+- Trước khi đăng nhập mới qua Render, trang kiểm tra `GET /api/health` trong tối đa 90 giây. Mỗi lần bấm đăng nhập chỉ gửi tối đa một yêu cầu `POST /api/auth/login`.
+- Khi tải đội hình, trang tự thử lại tối đa 3 lần cho lỗi kết nối tạm thời, với thời hạn tổng cộng 15 giây trên máy hoặc 60 giây cho Render. Nút **Thử lại ngay** hủy lượt tải cũ. Lỗi kết nối giữ nguyên phiên, còn HTTP 401 đưa người dùng về đăng nhập.
 - Không có cron, interval hay keep-alive ping để giữ Render thức.
 
 ## Tech Stack
@@ -63,24 +62,14 @@ backend/
 ROSTER_DATA_74.json
 ```
 
-## Frontend Installation
+## Chạy trang đăng nhập
 
-```bash
-python -m http.server 3000
-```
+Trên Windows, dùng Node.js 20 trở lên và mở `START-WEB.bat`. Giữ cửa sổ này mở trong lúc sử dụng.
 
-Mở `http://localhost:3000`.
+- Nếu đã có `backend/.env` và đã cài thư viện của backend, dùng [http://127.0.0.1:3001](http://127.0.0.1:3001). Lệnh tương ứng là `node local-web.mjs`. Trang và API chạy cùng máy, dùng tài khoản đã tồn tại và dữ liệu thật trong MongoDB. Cần kết nối tới MongoDB. Khi khởi động lại máy chủ cục bộ, bạn cần đăng nhập lại.
+- Nếu chỉ có mã giao diện, dùng [http://localhost:3000](http://localhost:3000). Lệnh tương ứng là `node .local-static-server.mjs`. Giao diện này và trang triển khai công khai dùng API trên Render.
 
-Mặc định trong `index.html`:
-
-```js
-window.GUILD_MANAGER_CONFIG = {
-  API_MODE: 'backend',
-  API_BASE_URL: 'https://van-xa-chi-coc-api.onrender.com/api'
-};
-```
-
-Frontend mặc định dùng `API_MODE: 'backend'` để đọc và lưu dữ liệu qua Node.js API/MongoDB.
+Chỉ phục vụ các tệp giao diện. Không chia sẻ thư mục `backend` hoặc tệp `.env` qua máy chủ tĩnh.
 
 ## PT / Drag & Drop
 

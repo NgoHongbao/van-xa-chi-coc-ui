@@ -4,44 +4,86 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guild Manager · Vạn Xà Chi Cốc</title>
+  <link rel="icon" href="assets/avatars/guild-manager.webp" type="image/webp" />
   <link rel="stylesheet" href="css/styles.css?v=20261121-christmas" />
   <link rel="stylesheet" href="css/christmas.css?v=3" />
-  <link rel="stylesheet" href="css/chiikawa-motion.css?v=2" />
-  <link rel="stylesheet" href="css/guild-christmas.css?v=13" />
-  <link rel="stylesheet" href="css/mobile.css?v=2" />
+  <link rel="stylesheet" href="css/guild-christmas.css?v=roster29" />
+  <link rel="stylesheet" href="css/mobile.css?v=mail27" />
+  <link rel="stylesheet" href="css/tet.css?v=11" />
+  <link rel="stylesheet" href="css/du-xuan.css?v=den-long2" />
+  <script defer src="js/tet.js?v=7"></script>
+  <script defer src="js/tet-album.js?v=1"></script>
 </head>
 <body class="auth-pending">
   <section class="login-screen" id="login-screen" aria-label="Đăng nhập">
-    <div class="christmas-snow" aria-hidden="true"><div></div><div></div><div></div></div>
-    <div class="falling-gifts" aria-hidden="true"><span>🎁</span><span>✦</span><span>🎁</span><span>✧</span><span>🎁</span><span>✦</span><span>🎁</span><span>✧</span></div>
-    <div class="christmas-stage">
-      <div class="chiikawa-hunt"><button type="button" class="friend friend-one" aria-label="Chơi với Chiikawa"><span class="friend-thought">Quà gì thế nhỉ? ✨</span></button><button type="button" class="friend friend-two" aria-label="Chơi với Hachiware"><span class="friend-thought">Cùng chơi nhé! 🎁</span></button><button type="button" class="friend friend-three" aria-label="Chơi với Usagi"><span class="friend-thought">Ngon quá! 🍪</span></button><button type="button" class="friend friend-four" aria-label="Chơi với Momonga"><span class="friend-thought">Nhìn mình này! 💕</span></button><span class="gift-exchange" aria-hidden="true">🎁</span><span class="gift-sparkle" aria-hidden="true">✦</span></div>
-      <div class="stage-stars">✦　⋆　　 ✧　　　 ⋆　✦</div>
-      <div class="christmas-script">Christmas</div>
-      <div class="hanging-flakes" aria-hidden="true"><span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span></div>
-      <div class="moon"></div><div class="tree-scene"><div class="tree-star">★</div><div class="tree tree-top"></div><div class="tree tree-mid"></div><div class="tree tree-bottom"></div><div class="tree-trunk"></div><div class="tree-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gift gift-one">✦</div><div class="gift gift-two">✦</div><div class="gift gift-three">✦</div><div class="gift gift-four">✦</div><div class="gift gift-five">✦</div><div class="gift gift-six">✦</div></div>
-      <div class="santa">🎅 <span>Ho ho ho!</span></div><div class="snowman-decor" aria-hidden="true">⛄</div><div class="snow-ground"></div>
+    <div class="tet-scene">
+      <div class="tet-sky" aria-hidden="true"></div>
+      <div class="tet-stage">
+        <div class="tet-lion" aria-hidden="true">
+          <img src="assets/tet-lion.png" width="1122" height="1402" alt="" />
+        </div>
+        <div class="tet-greeting">
+          <div class="tet-title">
+            <img src="assets/tet-greeting.png" alt="Chúc Mừng Năm Mới" />
+          </div>
+          <div class="tet-ornaments">
+            <i aria-hidden="true"></i>
+            <button type="button" class="tet-frame" aria-label="Mở album ảnh Vạn Xà Chi Cốc" aria-haspopup="dialog">
+              <span class="tet-cord" aria-hidden="true"></span>
+              <span class="tet-cord" aria-hidden="true"></span>
+              <span class="tet-photos">
+                <img class="is-current" src="assets/tet.png" alt="Tết sum vầy" />
+                <img src="assets/banners/van-xa-chi-coc-original.webp" alt="Đại gia đình Vạn Xà Chi Cốc" />
+              </span>
+              <span class="tet-plate" aria-hidden="true">✦　VXCC　✦</span>
+            </button>
+            <i aria-hidden="true"></i>
+          </div>
+          <p>Chúc đại gia đình Vạn Xà Chi Cốc<br />năm mới bình an, vạn sự như ý!</p>
+        </div>
+      </div>
     </div>
-    <div class="login-card">
-      <div class="card-festive" aria-hidden="true"><span>✦</span><span>❄</span><span>✦</span></div>
-      <div class="login-card-shine"></div>
-      <div class="login-brand"><div class="login-mascot"><img src="assets/avatars/guild-manager.webp" alt="" /><span>♡</span></div><div><span>Vạn Xà Chi Cốc</span><strong>Guild Manager</strong></div></div>
-      <div class="login-copy"><span class="login-kicker">✦ MERRY CHRISTMAS ✦</span><h1>Chào mừng về nhà!</h1><p>Chúc đại gia đình Vạn Xà Chi Cốc một mùa Giáng sinh an lành, ấm áp và ngập tràn niềm vui!</p></div>
-      <form id="login-form" class="login-form" method="post">
-        <label><span>Tài khoản</span><div class="login-input"><i aria-hidden="true">♙</i><input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Nhập tài khoản" /></div></label>
-        <label><span>Mật khẩu</span><div class="login-input"><i aria-hidden="true">◆</i><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" /><button type="button" id="toggle-password" aria-label="Hiện mật khẩu">◉</button></div></label>
-        <div class="login-options"><span>Phiên chỉ tồn tại trong tab hiện tại</span><button id="login-theme" type="button">Đổi theme</button></div>
-        <div class="login-error" id="login-error" role="alert">Đang tải màn hình đăng nhập…</div>
-        <button class="login-submit" id="login-submit" type="submit" disabled><span class="login-button-heart">♡</span> Đăng nhập <span>→</span></button>
+    <div class="tet-card">
+      <div class="tet-relief" aria-hidden="true">
+        <div class="tet-lacquer"><i class="tet-lamp"></i><i class="tet-lamp"></i></div>
+        <div class="tet-crest"><img src="assets/avatars/guild-manager.webp" alt=""></div>
+        <div class="tet-flowers"></div>
+      </div>
+      <div class="tet-brand">Vạn Xà Chi Cốc</div>
+      <h1>Chào mừng về nhà!</h1>
+      <p>Cùng nhau đón một mùa xuân thật ấm áp!</p>
+      <form id="login-form" class="tet-form" method="post">
+        <label for="login-username">Tài khoản</label>
+        <div class="tet-input">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg>
+          <input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Nhập tài khoản" />
+        </div>
+        <label for="login-password">Mật khẩu</label>
+        <div class="tet-input">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu" />
+          <button type="button" id="toggle-password" aria-label="Hiện mật khẩu">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="tet-eye-slash" d="M3 3L21 21"/></svg>
+          </button>
+        </div>
+        <div class="tet-options"><span>Phiên chỉ tồn tại trong tab hiện tại</span><button id="login-theme" type="button">Đổi giao diện</button></div>
+        <div class="tet-error" id="login-error" role="alert">Đang tải màn hình đăng nhập…</div>
+        <button class="tet-submit" id="login-submit" type="submit" aria-live="polite" disabled>Đăng nhập</button>
         <noscript>Bật JavaScript trong trình duyệt để đăng nhập.</noscript>
       </form>
-      <small class="login-security">♡ An toàn trong tab hiện tại · Hẹn gặp lại mỗi lần bạn quay về ♡</small>
+      <small class="tet-security">Tết Sum Vầy</small>
     </div>
   </section>
+  <dialog class="tet-viewer" aria-label="Album ảnh Vạn Xà Chi Cốc">
+    <button type="button" class="tet-close" aria-label="Đóng album" autofocus>×</button>
+    <img alt="" />
+    <div class="tet-navigation">
+      <button type="button" aria-label="Ảnh trước">‹</button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Ảnh tiếp theo">›</button>
+    </div>
+  </dialog>
   <div class="app-shell" id="app-shell">
-    <div class="guild-light-string" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="guild-festive-snow" aria-hidden="true"><span>❄</span><span>✧</span><span>❅</span><span>✧</span><span>❄</span><span>❅</span><span>✧</span><span>❄</span><span>✧</span><span>❅</span><span>✦</span><span>❄</span><span>❅</span><span>✧</span></div>
-    <div class="guild-holiday-friends" aria-hidden="true"><span class="guild-gift">🎁</span><span class="guild-gift">🎁</span><span class="guild-gift">🎁</span><span class="guild-gift">🎁</span><span class="guild-gift">🎁</span><span class="guild-gift">🎁</span></div>
     <aside class="sidebar" id="app-sidebar">
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-nav" aria-label="Ẩn Sidebar" title="Ẩn / hiện Sidebar"><span aria-hidden="true">‹</span></button>
       <div class="brand">
@@ -63,9 +105,29 @@
         <button class="nav-item" data-page="notes"><span class="nav-icon">✎</span><span>Ghi chú chung</span></button>
         <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Cài đặt</span></button>
       </nav>
-      <div class="sidebar-letter-wrap"><div class="sidebar-letter-thought" aria-hidden="true">Ấn vào mà chan bố đii ✨</div><button class="sidebar-christmas-letter" id="sidebar-christmas-letter" type="button"><span aria-hidden="true">✉</span><span><strong>Lá thư Giáng sinh</strong><small>Nhấn để mở lời chúc</small></span><span aria-hidden="true">›</span></button></div>
+      <div class="sidebar-letter-wrap" data-html2canvas-ignore>
+        <button class="spring-lion" type="button" aria-label="Múa lân nhận lời chúc" title="Múa lân nhận lời chúc">
+          <img src="assets/tet-lion.png" alt="" draggable="false">
+          <span role="status"></span>
+        </button>
+        <button class="sidebar-christmas-letter" id="sidebar-christmas-letter" type="button" aria-label="Đọc thư chúc Tết từ A Lương" aria-haspopup="dialog">
+          <span class="mail-sky" aria-hidden="true">
+            <img src="assets/tet-lantern.svg" alt=""><i></i><i></i><i></i><img src="assets/tet-lantern.svg" alt="">
+          </span>
+          <span class="guild-envelope" aria-hidden="true">
+            <span class="mail-lid"></span>
+            <span class="mail-paper"></span>
+            <span class="mail-fold"></span>
+            <span class="mail-wax">✿</span>
+          </span>
+        </button>
+      </div>
 
 
+      <div class="spring-mai" data-html2canvas-ignore aria-hidden="true">
+        <b class="mai-drift"></b>
+        <div><span class="tet-glint"></span><span class="tet-glint"></span><span class="tet-glint"></span></div>
+      </div>
       <div class="sidebar-footer"><div class="sidebar-footer-row">
         <div class="user-chip">
           <div class="avatar">L</div>
@@ -79,62 +141,45 @@
     </main>
   </div>
 
+  <dialog id="guild-letter" aria-labelledby="guild-letter-title">
+    <div class="festival-sky" aria-hidden="true">
+      <div class="festival-lights"></div>
+      <div class="lantern-cluster"><i></i><i></i><i></i></div>
+      <div class="lantern-cluster"><i></i><i></i><i></i></div>
+    </div>
+    <div class="letter-scene">
+      <div class="letter-back" aria-hidden="true"></div>
+      <div class="letter-flap" aria-hidden="true"></div>
+      <article>
+        <div class="letter-date">Vạn Xà Chi Cốc · Tết Đinh Mùi 2027</div>
+        <h2 id="guild-letter-title">Cả nhà VXCC ơi, Tết rồi!</h2>
+        <p>Năm mới em chúc anh chị và gia đình thật nhiều sức khỏe, bình an, làm gì cũng thuận lợi, tiền bạc rủng rỉnh.</p>
+        <p>Cảm ơn anh chị vì một năm vừa qua đã cùng em tạo nên thật nhiều kỷ niệm. Mong năm mới bang mình vẫn đông đủ, vẫn vui vẻ và cùng nhau quậy thêm nhiều năm nữa nha.</p>
+        <p class="letter-sign"><strong>Thương cả nhà VXCC nhiều!</strong><em>A Lương</em></p>
+      </article>
+      <div class="letter-pocket" aria-hidden="true"></div>
+      <button class="letter-seal" type="button" title="Bắn thêm pháo hoa" aria-label="Bắn thêm pháo hoa">✿</button>
+      <form method="dialog"><button autofocus>Gấp thư lại</button></form>
+    </div>
+  </dialog>
   <div id="modal-root"></div>
   <div id="toast-root" class="toast-root"></div>
 
   <script>
-    window.GUILD_MANAGER_CONFIG = { API_MODE: 'backend', API_BASE_URL: 'https://van-xa-chi-coc-api.onrender.com/api' };
+    window.GUILD_MANAGER_CONFIG = {
+      API_MODE: 'backend',
+      API_BASE_URL: location.origin === 'http://127.0.0.1:3001' ? '/api' : 'https://van-xa-chi-coc-api.onrender.com/api'
+    };
+    const letter = document.querySelector('#guild-letter');
     document.querySelector('#sidebar-christmas-letter').addEventListener('click', () => {
-      const overlay = document.createElement('div');
-      overlay.className = 'welcome-letter-overlay sidebar-letter-overlay';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-labelledby', 'guild-letter-title');
-      overlay.innerHTML = `<div class="welcome-letter-card"><div class="welcome-letter-stars" aria-hidden="true">✦　❄　✦</div><div class="welcome-letter-seal" aria-hidden="true">✉</div><p class="welcome-letter-kicker">MERRY CHRISTMAS · VẠN XÀ CHI CỐC</p><h2 id="guild-letter-title">Gửi đại gia đình<br><em>Vạn Xà Chi Cốc</em></h2><div class="welcome-letter-divider">✦</div><p>Một năm đã qua, thật may mắn khi chúng ta được gặp gỡ và cùng nhau trải qua biết bao trận chiến, tiếng cười và những kỷ niệm khó quên.</p><p>Cảm ơn từng thành viên đã tin tưởng, sẻ chia và đồng hành để bang hội trở thành một mái nhà ấm áp. Dù chặng đường phía trước có thế nào, mong rằng chúng ta sẽ luôn bên nhau, cùng vui, cùng cố gắng và cùng tạo thêm thật nhiều kỷ niệm đẹp.</p><p>Chúc cả nhà một mùa Giáng sinh an lành, hạnh phúc. Chúc năm mới mang đến cho mọi người thật nhiều sức khỏe, may mắn và những điều tốt đẹp. 🎄</p><p class="welcome-letter-sign">Thương gửi cả nhà,<strong>A Lương</strong></p><button type="button">Đóng lá thư ♥</button></div>`;
-      const decorations = document.createElement('div');
-      decorations.className = 'letter-friends';
-      decorations.setAttribute('aria-hidden', 'true');
-      decorations.innerHTML = '<span></span><span></span><span></span><span></span>';
-      overlay.querySelector('.welcome-letter-card').appendChild(decorations);
-      const close = () => { overlay.remove(); document.querySelector('#sidebar-christmas-letter').focus(); };
-      overlay.querySelector('button').addEventListener('click', close);
-      overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
-      overlay.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-      document.body.appendChild(overlay);
-      overlay.querySelector('button').focus();
+      letter.showModal();
+      letter.scrollTop = 0;
     });
-    const friendLines = [
-      ['Oa... quà cho mình ư? 🥺', 'Mình hơi ngại... nhưng vui lắm! ✨', 'Cùng nhau tìm quà nhé!', 'Một chiếc bánh! 🍪', 'Ở bên bạn thật ấm áp 💕', 'Wa... tuyết đẹp quá! ❄️'],
-      ['Chào bạn! Cùng khám phá nhé! ✨', 'Biết đâu có quà ở đằng kia!', 'Mình sẽ giúp bạn tìm nhé 🎁', 'Hôm nay vui thật đấy!', 'Bạn muốn cùng chơi không?', 'Mình tìm được gì đây? 🌟'],
-      ['Ura! ✨', 'Yaha! 🎁', 'Ha?! 🍪', 'Ura ura! 🐰', 'Yahaaa! 💫', 'Pruya! 🎉'],
-      ['Nhìn mình này! 💕', 'Mình đáng yêu mà, đúng không?', 'Quà này cho mình nhé! 🎀', 'Mình cũng muốn được chú ý!', 'Bắt mình nếu bạn có thể! ✨', 'Khen mình đi nào! 💖']
-    ];
-    document.querySelectorAll('.friend').forEach((friend, index) => {
-      const bubble = friend.querySelector('.friend-thought');
-      let line = 0;
-      const changeThought = () => { bubble.textContent = friendLines[index][line++ % friendLines[index].length]; };
-      setInterval(changeThought, 9000 + index * 800);
-      friend.addEventListener('click', () => {
-        changeThought();
-        friend.classList.remove('friend-react');
-        void friend.offsetWidth;
-        friend.classList.add('friend-react');
-        window.setTimeout(() => friend.classList.remove('friend-react'), 2800);
-      });
+    letter.addEventListener('click', event => {
+      if (event.target === letter) letter.close();
     });
-    const fallingGifts = document.querySelector('.falling-gifts');
-    for (let i = 0; i < 50; i++) {
-      const gift = document.createElement('span');
-      gift.className = 'extra-gift';
-      gift.textContent = '🎁';
-      gift.style.setProperty('--x', `${(i * 37 + 3) % 100}%`);
-      gift.style.setProperty('--duration', `${12 + (i * 7 % 13)}s`);
-      gift.style.setProperty('--delay', `${-(i * 11 % 25)}s`);
-      gift.style.setProperty('--size', `${10 + (i * 3 % 9)}px`);
-      fallingGifts.appendChild(gift);
-    }
   </script>
-  <script async src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-  <script type="module" src="js/app.js?v=20261205-legion-names" onerror="document.getElementById('login-error').textContent = 'Không tải được màn hình đăng nhập. Hãy tải lại trang hoặc mở bằng Safari hoặc Chrome.'"></script>
+  <script defer src="js/vendor/html2canvas-1.4.1.min.js"></script>
+  <script type="module" src="js/app.js?v=tet-release1" onerror="document.getElementById('login-error').textContent = 'Không tải được màn hình đăng nhập. Hãy tải lại trang hoặc mở bằng Safari hoặc Chrome.'"></script>
 </body>
 </html>

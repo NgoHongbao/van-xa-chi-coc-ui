@@ -1,0 +1,566 @@
+@font-face {
+  font-family:"Dancing Script";
+  font-weight:700;
+  font-display:swap;
+  src:url('../assets/dancing-script-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family:"Dancing Script";
+  font-weight:700;
+  font-display:swap;
+  src:url('../assets/dancing-script-vietnamese-700-normal.woff2') format('woff2');
+  unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+#login-screen {
+  --tet-script:"Dancing Script",var(--tet-serif);
+  display:flex; justify-content:flex-end; align-items:safe center;
+  padding:52px 2.5vw 36px; overflow:auto; color:#fff4d5;
+  --tet-backdrop:url('../assets/tet-paper-fans.png');
+  background:#510608 var(--tet-backdrop) center / cover no-repeat;
+  --tet-serif:"Times New Roman","Noto Serif",serif;
+  --panel-width:clamp(340px,31vw,440px);
+}
+body.is-authenticated #login-screen,#login-screen::before,#login-screen::after {display:none}
+.tet-scene {
+  position:fixed; inset:0; overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 17% 59%, #320007bd, transparent 49%),
+    radial-gradient(ellipse at 84% 50%, #280005ba, transparent 45%),
+    linear-gradient(to top, #290004b3, #40000642 25%, #39000330 84%, #2e00061c);
+}
+.tet-card {
+  --gilt:linear-gradient(132deg,#ae4808,#ffe384 9%,#fff8c1 13%,#c4690f 22%,#ffd66a 35%,#fffbd0 42%,#c26615 53%,#ffce56 65%,#fffabd 76%,#b04e08 89%,#ffdd73);
+  --seal:74px;
+  position:relative; isolation:isolate; width:var(--panel-width); text-align:center; color-scheme:light;
+  padding:calc(var(--seal) / 2 + 13px) clamp(29px,2.55vw,39px) 24px;
+}
+/* Keep the moving woodwork behind the fixed text and form hit targets. */
+.tet-relief {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  transform-style:preserve-3d;
+  transform:perspective(1100px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
+  transition:transform .28s ease-out;
+}
+.tet-lacquer {
+  position:absolute; inset:0; border:5px solid transparent; border-radius:32px;
+  background:
+    radial-gradient(ellipse 85% 39% at 50% 0%,#fa462291,transparent) padding-box,
+    radial-gradient(ellipse at 50% 36%,#b91817,#830310 58%,#46000d 100%) padding-box,
+    var(--gilt) border-box;
+  box-shadow:0 0 0 1px #763407,0 3px 0 #ae520a,0 6px 0 #732203,0 7px 0 #ef9c37,
+    0 11px 0 #621104,0 25px 38px #200004cc,0 5px 15px #280003b3,
+    inset 0 0 0 2px #710508,inset 0 2px 4px 3px #ff9c50ab,inset 0 0 22px 5px #390009a6;
+}
+.tet-lacquer::before,.tet-lacquer::after {
+  content:""; position:absolute; inset:6px; border-radius:21px;
+}
+.tet-lacquer::before {
+  background:
+    radial-gradient(ellipse at 9% 8%,#ff9e3655,transparent 20%),
+    radial-gradient(ellipse at 91% 8%,#ff9e3655,transparent 20%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#ffad5c0f,transparent 4deg,#3800000f 5deg,transparent 7.5deg);
+  mask-image:linear-gradient(#000, #0007 38%, transparent 60%, #0009);
+}
+.tet-lacquer::after {
+  border:1px solid #f5aa4f;
+  box-shadow:inset 0 1px 2px #550308,0 1px #5e0d08;
+  background:radial-gradient(ellipse 60% 47% at var(--shine-x,50%) var(--shine-y,-30%),#ffca6b26,transparent);
+}
+.tet-crest {
+  position:absolute; left:50%; top:0;
+  width:var(--seal); aspect-ratio:1;
+  transform:translate3d(-50%,-50%,24px);
+}
+.tet-crest::before,.tet-crest::after,.tet-flowers::before,.tet-flowers::after {
+  content:""; position:absolute;
+  filter:drop-shadow(0 3px 2px #440009b8);
+}
+.tet-crest::before,.tet-crest::after {
+  width:125%; aspect-ratio:158/68; right:78%; top:20%;
+  background:url('../assets/tet-cloud.svg') center / contain no-repeat;
+}
+.tet-crest::after {left:78%;right:auto;transform:scaleX(-1)}
+.tet-crest img {
+  position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover;
+  border-radius:50%; border:4px solid transparent; background:var(--gilt);
+  box-shadow:0 0 0 2px #9b3503,0 0 0 3px #fff1a0,0 4px 0 3px #a54005,0 8px 10px #570000b3;
+}
+.tet-crest .tet-glint {z-index:2;width:21%}
+.tet-flowers {position:absolute;inset:0;transform:translateZ(16px)}
+.tet-flowers::before,.tet-flowers::after {
+  left:-2%; bottom:-2.1%; width:30%; aspect-ratio:132/92;
+  background:url('../assets/tet-blossoms.svg') center / contain no-repeat;
+}
+.tet-flowers::after {left:auto;right:-2%;transform:scaleX(-1)}
+.tet-brand {
+  color:#ffeba9; font:bold clamp(16px,1.34vw,19px)/1.35 var(--tet-serif);
+  letter-spacing:.085em; text-transform:uppercase;
+  text-shadow:0 1px 0 #9a410c,0 2px 3px #5e0000;
+}
+.tet-card h1 {
+  font:700 clamp(34px,3.15vw,45px)/1.35 var(--tet-script);
+  margin:4px -8px 3px;
+  color:#ffe398;
+  background:linear-gradient(#fff4ba 22%,#ffda60 55%,#ffe892 64%,#ffb02e 86%);
+  background-clip:text; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px #c76607) drop-shadow(0 1px #882200) drop-shadow(0 3px 3px #5a0000);
+}
+.tet-card p {font-size:14px;margin:0 0 20px;color:#ffedcc;line-height:1.5;text-wrap:balance}
+.tet-form {text-align:left;font-size:14px}
+.tet-form label {display:block;margin-top:15px;font-weight:650;text-shadow:0 1px 2px #4e0000}
+.tet-input {
+  --inset:inset 0 2px 5px #aa5d243d,0 1px 0 #ffcb76,0 -2px 2px #590008;
+  display:flex; align-items:center; overflow:hidden; margin-top:7px; padding-left:14px;
+  background:linear-gradient(#ffefd3,#fff9ec 60%); color:#9b2915;
+  border:1px solid #df9236; border-radius:13px; box-shadow:var(--inset);
+}
+.tet-input:focus-within {box-shadow:var(--inset),0 0 0 2px #ffdb78,0 0 16px #ffa92288}
+.tet-input svg {display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#login-password[type=password] + button .tet-eye-slash {display:none}
+#login-screen .tet-input input {background:transparent;border:none;box-shadow:none;outline:none;color:#531316;min-width:0;width:100%;font-size:16px;height:47px;padding:0 10px}
+.tet-input input::placeholder {color:#87615b}
+#login-screen .tet-input input:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color:#531316;
+  box-shadow:inset 0 0 0 100px #fff6e4;
+}
+#toggle-password,#login-theme {background:none;border:0;color:inherit;cursor:pointer;padding:0;flex-shrink:0}
+#toggle-password {display:grid;place-items:center;width:44px;height:44px}
+#toggle-password:focus-visible {outline:2px solid;outline-offset:-5px;border-radius:12px}
+.tet-options {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0;font-size:12px}
+#login-theme {color:#ffdd8b;text-decoration:underline}
+.tet-error {color:#fff5b0;margin-bottom:12px}
+.tet-submit {
+  position:relative; overflow:hidden; width:100%; height:50px; padding:0 5px;
+  background:linear-gradient(105deg,transparent 21%,#fffac76b 31%,transparent 44%) 100% / 200% 100%,
+    linear-gradient(#ffed95,#ffcd51 48%,#ffbb36 51%,#ffdf77);
+  color:#701905; border:2px solid #fff2a2; border-radius:14px;
+  box-shadow:inset 0 0 0 1px #df8c1e,inset 0 2px 1px 1px #fffbd0,
+    0 2px #c77710,0 5px #a04305,0 6px #ffb538,0 10px 14px #420007b3;
+  font-size:19px; font-weight:800; text-shadow:0 1px #fff2ab; cursor:pointer;
+}
+.tet-submit::before,.tet-submit::after {
+  content:""; position:absolute; top:50%; left:4%; width:18%; aspect-ratio:3;
+  transform:translateY(-50%); background:url('../assets/tet-scroll.svg') center / contain no-repeat;
+}
+.tet-submit::after {left:auto;right:4%;transform:translateY(-50%) scaleX(-1)}
+.tet-submit:enabled:hover {background-position:0;filter:brightness(1.05)}
+.tet-submit:enabled:active {transform:translateY(4px);box-shadow:inset 0 2px 4px #b1550e88,0 2px #9c420b}
+.tet-submit:focus-visible,#login-theme:focus-visible {outline:2px solid #fff4cc;outline-offset:4px}
+.tet-submit:disabled {opacity:.7;cursor:wait}
+.tet-submit:disabled::before,.tet-submit:disabled::after {display:none}
+.tet-security {
+  display:flex; justify-content:center; align-items:center; gap:10px;
+  color:#ffda8c; margin-top:23px; font:700 23px/1.25 var(--tet-script);
+  text-shadow:0 2px #550006;
+}
+.tet-security::before,.tet-security::after {
+  content:"✦"; width:14%; text-align:right; font:14px/1 var(--tet-serif);
+  background:linear-gradient(90deg,transparent,#ffd583) left center / calc(100% - 15px) 1px no-repeat;
+}
+.tet-security::after {transform:scaleX(-1)}
+/* The lion and greeting share the part of the screen left of the form. */
+.tet-stage {
+  width:calc(97.5% - var(--panel-width));
+  height:100%;
+  position:relative;
+  display:flex;
+  align-items:center;
+  container-type:size;
+}
+.tet-lion {
+  position:relative;
+  align-self:flex-end;
+  margin:0 0 3.5vh max(2%, 25cqw - 35cqh);
+  width:46%;
+  max-width:70cqh;
+}
+.tet-lion::before {
+  content:"";
+  position:absolute;
+  inset:87% -10% -4%;
+  background:radial-gradient(ellipse, #ffb33080, #ee520b35 45%,transparent 71%);
+}
+.tet-lion img {
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  filter:drop-shadow(0 7px 5px #1c0000a6);
+}
+.tet-greeting {
+  position:absolute;
+  right:2%;
+  width:48%;
+  text-align:center;
+  color:#fff1c3;
+  font:italic 700 min(2.85cqw,4.1cqh)/1.42 var(--tet-serif);
+  text-shadow:0 2px 5px #350000,0 0 15px #3c0000;
+}
+.tet-greeting::before {
+  content:"";
+  position:absolute;
+  inset:-18% -15%;
+  background:radial-gradient(ellipse, #580305af 15%,transparent 70%);
+}
+.tet-title {
+  position:relative;
+  z-index:1;
+  width:min(100%,58cqh);
+  margin:auto;
+}
+.tet-title img {
+  display:block;
+  width:100%;
+  filter:drop-shadow(0 5px 3px #5c1201) drop-shadow(0 0 18px #f7831759);
+}
+.tet-greeting p {
+  font-family:var(--tet-script);
+  font-style:normal;
+  position:relative;
+  margin:4cqh 0 0;
+  text-wrap:balance;
+}
+.tet-greeting p::after {
+  content:"✦";
+  display:block;
+  color:#ffdb82;
+  margin:1cqh auto 0;
+  font:normal .75em/1.1 var(--tet-serif);
+  width:50%;
+  background:linear-gradient(90deg,transparent,#ffc85d 40%,transparent 40% 60%,#ffc85d 60%,transparent) center / 100% 1px no-repeat;
+}
+
+/* Suspend the album between the lanterns, just below the gold lettering. */
+.tet-ornaments {
+  position:relative;
+  width:min(100%,70cqh);
+  margin:-2% auto 0;
+  padding-top:min(5.6cqw,6.6cqh);
+  perspective:950px;
+}
+.tet-ornaments i {
+  --lamp:min(6.2cqw,9cqh);
+  position:absolute;
+  top:0;
+  left:7%;
+  width:1px;
+  height:27%;
+  background:linear-gradient(#ffd77f,#fff3c2,#df9927);
+  transform-origin:top;
+  animation:tet-swing 3.1s ease-in-out infinite alternate;
+}
+.tet-ornaments i:last-child {
+  left:auto;
+  right:7%;
+  animation-delay:-2.6s;
+}
+.tet-ornaments i::before {
+  content:"";
+  position:absolute;
+  bottom:100%;
+  left:0;
+  width:1px;
+  height:min(5cqw,7cqh);
+  background:linear-gradient(transparent,#ffd886 55%);
+}
+.tet-ornaments i::after,.tet-lamp {
+  display:block;
+  content:"";
+  width:var(--lamp);
+  aspect-ratio:100 / 164;
+  background:url('../assets/tet-lantern.svg') center / contain no-repeat;
+  filter:drop-shadow(0 2px 3px #530007c9) drop-shadow(0 0 9px #ff9725ad);
+}
+.tet-ornaments i::after {
+  position:relative;
+  top:100%;
+  transform:translateX(-50%);
+}
+.tet-frame {
+  --rim:clamp(5px,1.25cqw,16px);
+  display:block;
+  position:relative;
+  pointer-events:auto;
+  width:66%;
+  aspect-ratio:1.36;
+  margin:auto;
+  padding:var(--rim);
+  cursor:zoom-in;
+  border:1px solid #ffedaf;
+  border-radius:4%;
+  background:linear-gradient(135deg,#c5711b,#fff3b0 15%,#d68e29 29%,#ffdc78 48%,#a75207 71%,#fff4ad 90%,#b3650e);
+  box-shadow:0 1px 0 #914000,0 4px 0 #853607,0 5px 0 #e59e42,0 13px 17px #230001a8,
+             inset 0 0 0 2px #8c3e0f88,inset 0 0 0 3px #ffec9f;
+  transform:rotateY(-4deg) rotateZ(-1.5deg);
+  transition:transform .45s ease;
+}
+.tet-frame:is(:hover,:focus-visible) {transform:translateZ(14px)}
+.tet-frame:focus-visible {outline:3px solid #fff9da;outline-offset:5px}
+.tet-cord {
+  position:absolute;
+  bottom:calc(100% - var(--rim) * .9);
+  left:12%;
+  width:min(8%,3.6cqh);
+  height:min(9cqw,12cqh);
+  pointer-events:none;
+  transform-origin:50% 94%;
+  transform:rotate(14deg);
+  filter:drop-shadow(1px 2px 2px #3e0006b3);
+}
+.tet-cord + .tet-cord {
+  left:auto;
+  right:12%;
+  height:calc(min(5.6cqw,6.6cqh) + var(--rim) * 1.6);
+  transform:rotate(-14deg);
+}
+.tet-cord::before {
+  content:"";
+  position:absolute;
+  inset:0 36% 29%;
+  border-radius:1em;
+  background:
+    linear-gradient(90deg,#61000088,transparent 30%,#fff6b550 50%,transparent 70%,#8c270499),
+    repeating-linear-gradient(40deg,#a10e05 0 2px,#ff4232 2px 4px,#ea992b 4px 5px,#fff4ac 5px 7px,#af4006 7px 8px);
+  box-shadow:0 0 0 .6px #ffb842;
+}
+.tet-cord::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  aspect-ratio:48 / 88;
+  background:url('../assets/tet-clasp.svg') center / contain no-repeat;
+}
+.tet-photos {
+  position:absolute;
+  inset:var(--rim);
+  background:#4b0b08;
+  border-radius:2%;
+  box-shadow:0 0 0 2px #7b350b,0 0 0 3px #ffe796,0 0 0 4px #a2470c;
+  overflow:hidden;
+}
+.tet-photos img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:white;
+  opacity:0;
+  transition:opacity 1.1s ease-in-out;
+}
+.tet-photos img:first-child {object-fit:cover;object-position:4% center}
+.tet-photos img.is-current {opacity:1}
+.tet-photos::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg,#fff2,transparent 23%,#fff1 25%,transparent 38%);
+  box-shadow:inset 0 0 9px #33080099;
+}
+.tet-plate {
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translate(-50%,40%);
+  border:1px solid #ffe299;
+  border-radius:20px;
+  background:linear-gradient(#af1c0a,#630504);
+  color:#ffdf91;
+  box-shadow:0 2px 5px #4f130c;
+  font:bold clamp(10px,1.42cqw,18px)/1.55 var(--tet-serif);
+  letter-spacing:.1em;
+  white-space:nowrap;
+  padding:0 .8em;
+}
+.tet-viewer {
+  position:fixed;
+  margin:auto;
+  width:fit-content;
+  max-width:96vw;
+  padding:8px;
+  border:2px solid #ffd780;
+  border-radius:16px;
+  background:linear-gradient(#941e0b,#42050c);
+  color:#ffebbc;
+  box-shadow:0 20px 80px #150000;
+}
+.tet-viewer::backdrop {background:#180003dc}
+.tet-viewer img {
+  display:block;
+  max-width:90vw;
+  max-height:calc(90dvh - 72px);
+  border-radius:9px;
+  margin:auto;
+  touch-action:pan-y pinch-zoom;
+}
+.tet-viewer button {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#540606ed;
+  border:1px solid #ffdc7e;
+  color:#ffebbc;
+  font:26px/1 Arial,sans-serif;
+  cursor:pointer;
+}
+.tet-viewer button:hover {background:#a12217}
+.tet-close {position:absolute;right:13px;top:13px}
+.tet-navigation {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 0;text-align:center;font-size:14px}
+.tet-lamp {
+  --lamp:14%;
+  position:absolute;
+  top:-14px;
+  left:2.5%;
+  pointer-events:none;
+  transform-origin:top;
+}
+.tet-lamp::after {
+  content:""; position:absolute; inset:15% 3% 40%; border-radius:48% / 50%;
+  background:radial-gradient(ellipse 13% 8% at 32% 20%,#fffad9a6,transparent),
+    radial-gradient(ellipse at 45% 45%, transparent 42%,#8b080077 66%,#ffcc5a 71%);
+  box-shadow:inset 0 1px 1px #ffea90,inset 0 -1px 1px #ffb438;
+}
+.tet-lamp:last-child {left:auto;right:2.5%;animation-delay:-3.7s}
+@keyframes tet-swing { from {transform:rotate(-6deg)} to {transform:rotate(6deg)} }
+@media (prefers-reduced-motion:no-preference) {
+  .tet-ornaments i::after {animation:tet-light 2s ease-in-out infinite alternate}
+  .tet-ornaments i:last-child::after {animation-delay:-2s}
+  .tet-lamp {
+    animation:tet-swing 3.5s ease-in-out infinite alternate,tet-light 2.4s ease-in-out infinite alternate;
+  }
+  .tet-submit {transition:transform .12s,box-shadow .12s,background-position .65s,filter .2s}
+}
+@keyframes tet-light {
+  to {filter:drop-shadow(0 2px 3px #530007c9) drop-shadow(0 0 16px #ffac30) brightness(1.18)}
+}
+
+.tet-glint {
+  position:absolute;
+  width:6%;
+  aspect-ratio:1;
+  background:radial-gradient(#fff, #fff6af77 17%, transparent 68%);
+  animation:tet-glint 3.4s ease-in-out infinite;
+}
+.tet-glint::before,.tet-glint::after {
+  content:"";
+  position:absolute;
+  inset:0 46%;
+  background:linear-gradient(transparent,#fff,transparent);
+}
+.tet-glint::after { transform:rotate(90deg) }
+@keyframes tet-glint {
+  0%,60%,100% {opacity:0;transform:scale(.3)}
+  79% {opacity:1;transform:scale(1.25) rotate(35deg)}
+}
+
+/* Two-sided lì xì turn in perspective while drifting down. */
+.tet-sky {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  perspective:800px;
+  container-type:size;
+}
+.tet-sky canvas {position:absolute;inset:0;width:100%;height:100%}
+.tet-star {
+  position:absolute;
+  width:var(--size);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#fff3ce;
+  box-shadow:0 0 6px #ffc74d;
+  animation:tet-star var(--time) ease-in-out infinite alternate;
+}
+@keyframes tet-star {from {opacity:.12} to {opacity:.96}}
+.tet-fall {
+  position:absolute;
+  top:-40px;
+  width:var(--size);
+  aspect-ratio:1;
+  border-radius:90% 0 75% 10%;
+  background:linear-gradient(135deg,#fffaac,#ffa430 75%);
+  animation:tet-fall var(--time) linear infinite;
+}
+.tet-fall:nth-child(3n) {background:linear-gradient(135deg,#ffded2,#fe705d 75%)}
+.tet-fall.packet {
+  aspect-ratio:2 / 3;
+  background:none;
+  transform-style:preserve-3d;
+}
+.packet::before,.packet::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid #ffbb4e;
+  border-radius:2px;
+  backface-visibility:hidden;
+  background:radial-gradient(circle,#ffdb63 19%,transparent 21%),linear-gradient(115deg,#ff522c,#bd0007 70%);
+  box-shadow:0 0 7px #ffac3377;
+}
+.packet::after {
+  transform:rotateY(180deg);
+  background:radial-gradient(circle at 50% 0%,#db0b0c 39%,#ffe289 41%,#be0901 47%);
+}
+@keyframes tet-fall {
+  from {transform:translate3d(0,0,var(--depth)) rotateZ(-28deg)}
+  50% {transform:translate3d(3vw,calc(50cqh + 40px),var(--depth)) rotateZ(32deg) rotateY(180deg)}
+  to {transform:translate3d(-1vw,calc(100cqh + 90px),var(--depth)) rotateZ(-25deg) rotateY(360deg)}
+}
+@media(max-width:850px),(max-aspect-ratio:6/5){
+  #login-screen {
+    display:block;
+    padding:0 0 25px;
+    background-position:8% center;
+    background-image:linear-gradient(#3400034d,#3800068c 42%,#29000473),var(--tet-backdrop);
+  }
+  .tet-scene {position:relative;width:100%;height:clamp(180px,100svh - 585px,45svh);background:none}
+  .tet-stage {width:100%}
+  .tet-lion {width:38%;margin:0 0 2% max(1%,20cqw - 35cqh)}
+  .tet-greeting {width:57%;font-size:min(3.55cqw,5.2cqh)}
+  .tet-title {width:min(100%,64cqh)}
+  .tet-ornaments {width:min(100%,78cqh)}
+  .tet-frame {--rim:clamp(4px,1.6cqw,10px)}
+  .tet-plate {display:none}
+  .tet-greeting p::after {display:none}
+  .tet-card {--seal:60px;margin:38px auto 0;width:min(93%,440px)}
+  .tet-card h1 {font-size:clamp(29px,9vw,41px)}
+  .tet-fall:nth-child(even),.tet-star:nth-child(even) {display:none}
+}
+@media(max-width:360px){
+  .tet-card {--seal:54px;padding-inline:22px;padding-bottom:18px}
+  .tet-brand {font-size:15px}
+  .tet-options {font-size:11px}
+  .tet-security {font-size:20px}
+}
+@media(max-width:850px) and (max-height:725px){
+  #login-screen {padding-bottom:18px}
+  .tet-scene {height:clamp(155px,100svh - 509px,225px)}
+  .tet-greeting {font-size:min(3.6cqw,6.2cqh)}
+  .tet-card {--seal:52px;padding-block:36px 15px;margin-top:31px}
+  .tet-card h1 {margin-block:2px}
+  .tet-card p {font-size:13px;margin-bottom:12px;text-wrap:balance}
+  .tet-form label {margin-top:9px}
+  .tet-input {margin-top:4px}
+  #login-screen .tet-input input {height:44px}
+  .tet-options {margin:10px 0}
+  .tet-submit {height:45px}
+  .tet-security {margin-top:17px}
+}
+@media(max-width:360px) and (max-height:600px){
+  .tet-scene {height:clamp(120px,100svh - 445px,155px)}
+  .tet-security {display:none}
+  .tet-card {padding-bottom:32px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tet-photos img,.tet-frame,.tet-relief {transition:none}
+  .tet-ornaments i {animation:none}
+  .tet-sky,.tet-glint {display:none}
+}
+@media(forced-colors:active){
+  .tet-card h1 {-webkit-text-fill-color:currentColor;filter:none}
+  .tet-input:focus-within {outline:2px solid Highlight}
+}

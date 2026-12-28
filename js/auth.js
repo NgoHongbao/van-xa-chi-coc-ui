@@ -2,8 +2,6 @@ import { API_BASE_URL } from './config.js?v=20260818-render-api1';
 
 const TOKEN_KEY = 'guild-manager-auth-token';
 const USER_KEY = 'guild-manager-auth-user';
-const LEGACY_USERNAME = 'vxcc';
-const LEGACY_PASSWORD = 'vxccnonvl';
 let activeSession = null;
 
 export function getAuthToken() {
@@ -58,20 +56,12 @@ export async function login(username, password) {
   } catch {
     throw new Error(controller.signal.aborted
       ? 'Máy chủ phản hồi quá lâu. Vui lòng thử đăng nhập lại.'
-      : 'Không thể kết nối tới máy chủ đăng nhập. Hãy kiểm tra mạng rồi thử lại.');
+      : 'Mất kết nối với máy chủ đăng nhập. Vui lòng thử lại sau ít phút.');
   } finally {
     clearTimeout(timer);
   }
-  // Backward compatibility while the Render API is still running the version
-  // from before server-side authentication was added. Remove this fallback
-  // after the updated backend has been deployed.
-  if (response.status === 404 && username === LEGACY_USERNAME && password === LEGACY_PASSWORD) {
-    return {
-      token: `legacy-${Date.now()}`,
-      user: { username: LEGACY_USERNAME, displayName: 'Leader' },
-      legacy: true
-    };
-  }
+  if (response.status === 429) throw new Error('Máy chủ đang giới hạn lượt đăng nhập. Vui lòng đợi ít phút rồi thử lại.');
+  if (response.status >= 500) throw new Error('Máy chủ đăng nhập tạm thời chưa sẵn sàng. Vui lòng thử lại sau.');
   if (!response.ok) throw new Error(body?.message || 'Không thể đăng nhập.');
   if (typeof body?.token !== 'string' || !body.token) {
     throw new Error('Máy chủ không trả về phiên đăng nhập hợp lệ. Vui lòng thử lại.');

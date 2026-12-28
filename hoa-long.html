@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#210206">
+  <title>Hỏa Long · Vạn Xà Chi Cốc</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/du-xuan.css?v=linh-vat1">
+  <style>
+    body {
+      margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:end center;
+      background:linear-gradient(transparent 40%,#2400056b 62%,#120105 100%),
+        #240005 url("assets/du-xuan/hoa-long.webp") 42% center / cover no-repeat;
+      color:#ffe4ad;font-family:system-ui,sans-serif;text-align:center;
+    }
+    main {padding:16px 0 5vh;width:min(86vw,340px);text-shadow:0 3px 12px #3a0004}
+    small {font-weight:700;font-size:11px;letter-spacing:.28em}
+    h1 {font:normal clamp(32px,7.5vh,68px)/1.1 'Times New Roman',serif;margin:8px 0 18px;letter-spacing:.06em;color:#fff1c7}
+    .play {font:600 14px system-ui;color:#fff0c3;cursor:pointer;background:#54080df2;border:1px solid #efb858;border-radius:24px;padding:12px 26px}
+    .play::before {content:'▶';color:#fbc870;margin-right:10px;font-size:11px}
+    .play:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+    @media(max-height:500px) {main {padding-bottom:6px} h1 {margin:2px 0 9px}}
+  </style>
+</head>
+<body>
+  <main>
+    <small>VẠN XÀ CHI CỐC</small>
+    <h1>HỎA LONG</h1>
+    <button class="play">Xem Hỏa Long</button>
+  </main>
+  <script type="module">
+    const play = document.querySelector('.play');
+    if (location.protocol === 'file:') {
+      play.textContent = 'Mở START-WEB.bat rồi bấm vào đây';
+      document.querySelector('main').onclick = async () => {
+        for (const port of [3001,3000]) {
+          const url = 'http://127.0.0.1:' + port + '/hoa-long.html';
+          try {
+            await fetch(url,{mode:'no-cors'});
+            location.assign(url);
+            return;
+          } catch {}
+        }
+        play.textContent = 'Hãy chạy START-WEB.bat trước';
+      };
+    } else {
+      const { playLoginFlight } = await import('./js/features/le-hoi.js?v=hoa-long2');
+      for (const button of document.querySelectorAll('button')) {
+        button.onclick = () => {
+          play.textContent = 'Xem lại Hỏa Long';
+          playLoginFlight({manual:true});
+        };
+      }
+    }
+  </script>
+</body>
+</html>

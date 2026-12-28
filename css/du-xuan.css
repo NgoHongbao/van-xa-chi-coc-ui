@@ -1,0 +1,119 @@
+/* Leave the inside of the roster free for the search controls and draggable rows. */
+html[data-theme="tet"] .member-pool-card {
+  --pool-sky-height:clamp(46px,7vh,68px);
+  position:relative;
+  margin-top:var(--pool-sky-height);
+}
+html[data-theme="tet"] .member-pool-search {flex:none}
+html[data-theme="tet"] .capture-clone-mode .member-pool-card {margin-top:0}
+.pool-guardians {
+  position:absolute;inset:-4px;pointer-events:none;
+  border-radius:18px;
+  box-shadow:0 0 6px #ff8d3159,0 0 15px #ff230024;
+}
+.pool-sky {
+  position:absolute;bottom:100%;height:calc(var(--pool-sky-height) + 9px);
+  inset-inline:5%;
+  background:radial-gradient(ellipse,#330011c9,transparent 73%);
+  container-type:inline-size;
+}
+.pool-sky span {
+  position:absolute;top:0;left:3%;height:92%;aspect-ratio:100/164;
+  background:url('../assets/tet-lantern.svg') center top / contain no-repeat;
+  transform-origin:top;filter:drop-shadow(0 0 5px #ff7b19);
+}
+.pool-sky span:last-child {left:auto;right:3%}
+.pool-sky i {
+  position:absolute;left:50%;top:5%;height:min(88%,34cqw);aspect-ratio:1;translate:-50% 0;
+  background:url('../assets/tet-burst.svg') center / contain no-repeat,
+    radial-gradient(circle,#fffac9 1%,#ff9c2859 12%,transparent 68%);
+  filter:brightness(1.5) drop-shadow(0 0 1px #ffd25d);
+}
+.pool-sky i:first-of-type {left:34%;top:23%;height:min(63%,24cqw)}
+.pool-sky i:last-of-type {left:66%;top:12%;height:min(72%,25cqw);filter:brightness(1.5) drop-shadow(0 0 1px #ff6320)}
+@container (width < 170px) {
+  .pool-sky span {height:76%}
+  .pool-sky i:first-of-type,.pool-sky i:last-of-type {display:none}
+}
+.pool-guardians svg {
+  display:block;overflow:visible;fill:none;stroke-linecap:round;
+  filter:drop-shadow(0 0 2px #ffad1e) drop-shadow(0 0 5px #ff3100);
+}
+.pool-guardians rect {
+  --start:0;stroke-dashoffset:var(--start);
+  stroke:#ff6c1a;stroke-width:2.5;stroke-dasharray:10 40;
+}
+.pool-guardians rect + rect {
+  --start:-5;
+  stroke:#fff9ae;stroke-width:1.6;stroke-dasharray:4 .5 .35 .5 .1 44.55;
+}
+@media(prefers-reduced-motion:no-preference){
+  .pool-sky span {animation:tet-swing 2.4s ease-in-out infinite alternate}
+  .pool-sky span:last-child {animation-delay:-2.1s}
+  .pool-sky i {animation:pool-firework 3.9s ease-out infinite}
+  .pool-sky i:first-of-type {animation-delay:-1.3s}
+  .pool-sky i:last-of-type {animation-delay:-2.6s}
+  .pool-guardians rect {animation:guardian-trail 6s linear infinite}
+}
+@keyframes pool-firework {
+  0% {opacity:0;transform:translateY(42%) scale(.06)}
+  9% {opacity:1;transform:scale(.1)}
+  23% {opacity:1;transform:scale(.87)}
+  39% {opacity:1;transform:scale(1)}
+  63%,100% {opacity:0;transform:translateY(12%) scale(1.1)}
+}
+@keyframes guardian-trail {to {stroke-dashoffset:calc(var(--start) - 100)}}
+
+/* Transient flight, outside the screenshot surface. */
+.login-flight {
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:100;
+  background:radial-gradient(ellipse at 49% 58%,#710908dd,#230207f5 56%,#0e0106fa);
+  opacity:0;
+}
+.login-flight canvas,.login-flight img {position:absolute;inset:0;width:100%;height:100%}
+.login-flight img {object-fit:cover;object-position:42% center}
+.login-flight img + canvas {mix-blend-mode:screen}
+@media (orientation:portrait) {
+  .login-flight img {object-fit:contain}
+}
+.spring-lion:focus-visible {outline:2px solid white;outline-offset:2px;border-radius:5px}
+
+/* Lion and scroll alongside the existing envelope. */
+.spring-lion {display:none}
+html[data-theme="tet"] .sidebar-letter-wrap {position:relative}
+html[data-theme="tet"] .spring-lion {
+  display:block;position:absolute;bottom:3%;left:1%;width:min(38%,8.5vh);z-index:2;
+  border:0;padding:0;background:transparent;cursor:pointer;
+}
+.spring-lion img {display:block;width:100%;transform-origin:50% 98%;filter:drop-shadow(0 3px 3px #4e0313)}
+.spring-lion:hover img {filter:drop-shadow(0 0 6px #ffd765)}
+.spring-lion span {
+  position:absolute;left:3px;bottom:93%;display:none;width:max-content;padding:6px 12px;
+  border:1px solid #ffdb70;background:linear-gradient(90deg,#880615,#ce1a14,#7b0a13);
+  font:700 17px/1.2 var(--spring-script);color:#fff3c1;box-shadow:0 4px 10px #4601147d;
+  border-radius:3px;border-inline:4px double #ffd16d;pointer-events:none;
+}
+.spring-lion.dancing span {display:block}
+@media(min-width:1051px),(max-width:760px) {
+  html[data-theme="tet"] .sidebar-christmas-letter .guild-envelope {margin-left:24%}
+}
+@media(min-width:761px) and (max-width:1050px) {
+  html[data-theme="tet"] .spring-lion {position:relative;width:90%;margin:0 auto 5px}
+  .spring-lion span {width:100%;padding:4px 0;font-size:14px;left:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .spring-lion img {animation:lion-idle 4s ease-in-out infinite}
+  .spring-lion.dancing img {animation:lion-dance 1.3s ease-in-out}
+  .spring-lion.dancing span {animation:lion-scroll 3.4s ease-in-out both;transform-origin:bottom left}
+}
+@keyframes lion-idle {0%,75%,100% {transform:rotate(0)} 83% {transform:rotate(-6deg)} 91% {transform:rotate(4deg)}}
+@keyframes lion-dance {
+  0%,100% {transform:none}
+  12%,52%,84% {transform:scale(1.05,.87) rotate(6deg)}
+  31% {transform:translateY(-26%) rotate(-12deg)}
+  66% {transform:translateY(-13%) rotate(10deg)}
+}
+@keyframes lion-scroll {
+  0%,25%,100% {opacity:0;transform:scaleX(.08)}
+  38%,90% {opacity:1;transform:scaleX(1)}
+}

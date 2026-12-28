@@ -1,13 +1,31 @@
 import { API_BASE_URL } from '../config.js?v=20260818-render-api1';
-import { getAuthToken, clearAuth } from '../auth.js?v=20261121-login-compat';
+import { getAuthToken, clearAuth } from '../auth.js?v=login-ready1';
 
 const DEFAULT_RETRY_DELAY = 2500;
 const MAX_RETRIES = 3;
 const WAKE_TIMEOUT = 90000;
-const WAKE_INTERVAL = 2500;
-const WAKE_REQUEST_TIMEOUT = 10000;
+const WAKE_REQUEST_TIMEOUT = 30000;
+const localApi = API_BASE_URL === '/api';
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Older mobile browsers support AbortController but not signal.throwIfAborted().
+function checkAbort(signal) {
+  if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+}
+
+function wait(ms, signal) {
+  return new Promise((resolve, reject) => {
+    checkAbort(signal);
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', cancel);
+      resolve();
+    }, ms);
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    }
+    signal?.addEventListener('abort', cancel, { once: true });
+  });
+}
 
 function isRetryableStatus(status) {
   return [408, 429, 502, 503, 504].includes(status);
@@ -20,6 +38,12 @@ function connectionError(cause) {
   return error;
 }
 
+function retryAfter(response) {
+  const value = response.headers.get('Retry-After');
+  if (!value) return 0;
+  return /^\d+$/.test(value) ? Number(value) * 1000 : Math.max(0, Date.parse(value) - Date.now()) || 0;
+}
+
 async function request(path, options = {}, retryOptions = {}) {
   const method = String(options.method || 'GET').toUpperCase();
   const retries = retryOptions.retries ?? (method === 'GET' ? MAX_RETRIES : 0);
@@ -27,26 +51,32 @@ async function request(path, options = {}, retryOptions = {}) {
   let lastError;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
+    checkAbort(options.signal);
+    const token = getAuthToken();
     try {
       const response = await fetch(`${API_BASE_URL}${path}`, {
-        headers: { 'Content-Type': 'application/json', ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}), ...(options.headers || {}) },
-        ...options
+        ...options,
+        headers: {
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...options.headers
+        }
       });
 
       if (!response.ok && isRetryableStatus(response.status)) {
-        if (attempt < retries) {
-          await wait(retryDelay);
-          continue;
-        }
-        throw connectionError(new Error(`HTTP ${response.status}`));
+        const error = connectionError(new Error(`HTTP ${response.status}`));
+        error.status = response.status;
+        error.retryMs = retryAfter(response);
+        throw error;
       }
 
       const body = response.status === 204 ? null : await response.json().catch(() => null);
+      checkAbort(options.signal);
       if (!response.ok) {
         const error = new Error(body?.message || `API error ${response.status}`);
         error.code = body?.code;
         error.details = body?.details;
-        if (response.status === 401) {
+        if (response.status === 401 && token === getAuthToken()) {
           clearAuth();
           window.dispatchEvent(new CustomEvent('auth:required', { detail: body }));
         }
@@ -54,13 +84,17 @@ async function request(path, options = {}, retryOptions = {}) {
       }
       return body;
     } catch (error) {
+      checkAbort(options.signal);
       lastError = error;
       const networkFailure = error instanceof TypeError || error?.code === 'SERVER_UNREACHABLE';
       if (networkFailure && attempt < retries) {
-        await wait(retryDelay);
+        const delay = Math.max(retryDelay * 2 ** attempt, error.retryMs || 0);
+        if (delay > 20000 || globalThis.navigator?.onLine === false) throw error;
+        retryOptions.onRetry?.(attempt + 1, delay);
+        await wait(delay, options.signal);
         continue;
       }
-      if (networkFailure) throw connectionError(error);
+      if (error instanceof TypeError) throw connectionError(error);
       throw error;
     }
   }
@@ -68,34 +102,69 @@ async function request(path, options = {}, retryOptions = {}) {
   throw connectionError(lastError);
 }
 
+// A plain public GET can wake Render without a CORS preflight or any credentials.
+async function health(signal) {
+  const response = await fetch(`${API_BASE_URL}/health`, { signal, credentials: 'omit' });
+  if (!response.ok) {
+    const error = new Error(`HTTP ${response.status}`);
+    error.status = response.status;
+    error.retryMs = retryAfter(response);
+    throw error;
+  }
+  const body = await response.json();
+  if (body?.status !== 'ok') throw new Error('Máy chủ chưa sẵn sàng.');
+  return body;
+}
+
 export const realApi = {
-  health: () => request('/health', {}, { retries: 0 }),
+  health,
   waitUntilReady: async (onProgress = () => {}) => {
+    if (localApi) return;
     const startedAt = Date.now();
     let attempt = 0;
     let lastError;
     while (Date.now() - startedAt < WAKE_TIMEOUT) {
+      if (globalThis.navigator?.onLine === false) {
+        throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối mạng rồi thử lại.');
+      }
       attempt += 1;
       const elapsed = Date.now() - startedAt;
       onProgress({ attempt, elapsed, timeout: WAKE_TIMEOUT });
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), WAKE_REQUEST_TIMEOUT);
+      const timer = setTimeout(() => controller.abort(), Math.min(WAKE_REQUEST_TIMEOUT, WAKE_TIMEOUT - elapsed));
       try {
-        const result = await request('/health', { signal: controller.signal }, { retries: 0 });
-        clearTimeout(timer);
+        const result = await health(controller.signal);
         onProgress({ attempt, elapsed: Date.now() - startedAt, timeout: WAKE_TIMEOUT, ready: true });
         return result;
       } catch (error) {
-        clearTimeout(timer);
         lastError = error;
-        const remaining = WAKE_TIMEOUT - (Date.now() - startedAt);
-        if (remaining <= 0) break;
-        await wait(Math.min(WAKE_INTERVAL, remaining));
+        if (error.status && !isRetryableStatus(error.status)) break;
+      } finally {
+        clearTimeout(timer);
       }
+      const remaining = WAKE_TIMEOUT - (Date.now() - startedAt);
+      const delay = Math.max(lastError.retryMs || 0, Math.min(5000 * 2 ** (attempt - 1), 20000));
+      if (delay >= remaining) break;
+      onProgress({ attempt, elapsed: Date.now() - startedAt, timeout: WAKE_TIMEOUT, retrying: true });
+      await wait(delay);
     }
-    throw connectionError(lastError || new Error('Server wake-up timeout'));
+    const failure = connectionError(lastError);
+    failure.message = lastError?.status === 429
+      ? 'Máy chủ đang giới hạn kết nối. Vui lòng đợi ít phút rồi thử lại.'
+      : 'Chưa kết nối được với máy chủ. Vui lòng thử lại sau ít phút.';
+    throw failure;
   },
-  getSnapshot: () => request('/snapshot'),
+  async getSnapshot({ signal, onRetry } = {}) {
+    const controller = signal ? null : new AbortController();
+    const timer = controller && setTimeout(() => controller.abort(), localApi ? 15000 : 60000);
+    try {
+      return await request('/snapshot', {
+        signal: signal || controller.signal, cache: 'no-store'
+      }, { retryDelay: localApi ? 600 : 3000, onRetry });
+    } finally {
+      clearTimeout(timer);
+    }
+  },
   getFactions: () => request('/factions'),
   createMember: (payload) => request('/members', { method: 'POST', body: JSON.stringify(payload) }),
   updateMember: (id, payload) => request(`/members/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),

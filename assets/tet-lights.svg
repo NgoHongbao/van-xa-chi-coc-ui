@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 52" fill="none" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#ffffba"/><stop offset=".22" stop-color="#ffd669"/>
+      <stop offset=".52" stop-color="#ff9400" stop-opacity=".52"/><stop offset="1" stop-color="#ff5800" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bulb">
+      <circle r="11" fill="url(#glow)"/><circle r="2.4" fill="#ffffce"/>
+    </g>
+    <g id="side">
+      <use href="#bulb" x="12" y="7"/><use href="#bulb" x="37" y="16"/>
+      <use href="#bulb" x="64" y="24"/><use href="#bulb" x="91" y="30"/>
+      <use href="#bulb" x="118" y="34"/><use href="#bulb" x="146" y="36"/>
+    </g>
+  </defs>
+  <path d="M0 0Q160 72 320 0" stroke="#681607" stroke-width="2.5"/>
+  <path d="M0 2Q160 70 320 2" stroke="#ffc056"/>
+  <use href="#side"/><use href="#side" transform="translate(320) scale(-1 1)"/>
+</svg>

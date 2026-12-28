@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 224" fill="none">
+  <defs>
+    <radialGradient id="silk" cx=".48" cy=".55" r=".52">
+      <stop stop-color="#ffdb5d"/><stop offset=".37" stop-color="#ff6714"/>
+      <stop offset=".74" stop-color="#d30a06"/><stop offset=".95" stop-color="#89020b"/>
+      <stop offset="1" stop-color="#530008"/>
+    </radialGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#8e3005"/><stop offset=".16" stop-color="#ffb42d"/>
+      <stop offset=".35" stop-color="#fff9b6"/><stop offset=".48" stop-color="#ffcc43"/>
+      <stop offset=".73" stop-color="#b64102"/><stop offset=".92" stop-color="#ffd45f"/>
+      <stop offset="1" stop-color="#a74403"/>
+    </linearGradient>
+    <linearGradient id="thread">
+      <stop stop-color="#76020a"/><stop offset=".34" stop-color="#fb340e"/>
+      <stop offset=".5" stop-color="#ff8833"/><stop offset=".66" stop-color="#f62903"/>
+      <stop offset="1" stop-color="#820007"/>
+    </linearGradient>
+    <path id="ribs" d="M51 23C13 37 13 112 51 131M44 22C-1 40-1 109 44 131M57 23C43 37 43 114 57 132"/>
+    <g id="crown">
+      <path d="M35 15Q60 5 85 15V25Q60 16 35 25Z" fill="url(#gold)" stroke="#ffdb74"/>
+      <path d="M36 19Q60 10 84 19" stroke="#8c3007" stroke-width="3"/>
+      <path d="M32 25Q60 14 88 25" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M36 26Q40 37 46 27Q53 40 60 28Q67 40 74 27Q80 37 84 26" stroke="#ffcf56" stroke-width="1.5"/>
+    </g>
+    <path id="petal" d="M60 78C40 61 54 56 60 59C67 56 79 62 60 78Z"/>
+  </defs>
+  <path d="M60 0V158" stroke="#ffce58" stroke-width="2"/>
+  <circle cx="60" cy="8" r="5" fill="url(#gold)"/>
+  <path d="M38 22C-9 41-9 111 38 130Q60 138 82 130C129 111 129 41 82 22Q60 14 38 22Z"
+    fill="url(#silk)" stroke="url(#gold)" stroke-width="2"/>
+  <g stroke="#ffcf61" stroke-width="1.5" opacity=".76">
+    <use href="#ribs"/><use href="#ribs" transform="translate(120) scale(-1 1)"/>
+  </g>
+  <use href="#crown"/><use href="#crown" transform="translate(0 153) scale(1 -1)"/>
+  <g transform="translate(60 78) rotate(45)">
+    <rect x="-23" y="-23" width="46" height="46" rx="5" fill="#a80609" stroke="#ffe981" stroke-width="2"/>
+    <rect x="-20" y="-20" width="40" height="40" rx="4" stroke="#ff9e1a"/>
+  </g>
+  <g fill="url(#gold)" stroke="#fff2a9" stroke-width=".65">
+    <use href="#petal"/><use href="#petal" transform="rotate(72 60 78)"/>
+    <use href="#petal" transform="rotate(144 60 78)"/><use href="#petal" transform="rotate(216 60 78)"/>
+    <use href="#petal" transform="rotate(288 60 78)"/>
+    <circle cx="60" cy="78" r="4.4" fill="#f44900"/>
+  </g>
+  <circle cx="60" cy="149" r="6" fill="url(#gold)"/>
+  <path d="M60 155L68 163L60 171L52 163Z" fill="#da1503" stroke="#ffdf71" stroke-width="2"/>
+  <path d="M53 171H67L72 219L64 215L60 224L56 215L48 219Z" fill="url(#thread)"/>
+  <path d="M54 183L52 213M59 183V219M64 183L67 213" stroke="#ffa128"/>
+  <rect x="51" y="171" width="18" height="10" rx="3" fill="url(#gold)" stroke="#ffdf7b"/>
+</svg>

@@ -1,16 +1,18 @@
-import { api, API_MODE } from './api.js?v=20261121-login-compat';
+import { api, API_MODE, API_BASE_URL } from './api.js?v=tet-release1';
 import { PARTY_CAPACITY } from './constants.js';
 import { assignmentAt } from './state/formation.js';
 import { escapeHtml as e, initials } from './utils/text.js?v=20261121-login-compat';
 import { avatarContent, memberAvatarSrc } from './utils/avatar.js?v=20260817-webp1';
 import { bindDragDrop } from './features/dragDrop.js';
-import { captureFullOverview, captureLegion } from './features/screenshot.js?v=20261128-capture-colors';
+import './features/du-xuan.js?v=linh-vat1';
+import { playLoginFlight, stopLoginFlight } from './features/le-hoi.js?v=hoa-long2';
+import { captureFullOverview, captureLegion } from './features/screenshot.js?v=roster29';
 import { openAssignModal, openMoveModal } from './features/partyManagement.js';
 import { openMemberForm, openRoleModal, confirmDeleteMember } from './features/memberManagement.js';
 import { openModal, closeModal } from './components/modal.js';
 import { bindSidebarToggle } from './features/sidebar.js?v=20261121-login-compat';
-import { initTheme, getTheme, setTheme, toggleTheme, updateThemeToggle, getAccent, setAccent } from './features/theme.js?v=20261121-christmas-theme';
-import { login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=20261121-login-compat';
+import { initTheme, getTheme, setTheme, toggleTheme, updateThemeToggle, getAccent, setAccent } from './features/theme.js?v=tet28';
+import { login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-ready1';
 
 const root = document.querySelector('#page-root');
 const modalRoot = document.querySelector('#modal-root');
@@ -18,7 +20,7 @@ const toastRoot = document.querySelector('#toast-root');
 const navItems = [...document.querySelectorAll('.nav-item')];
 const appShell = document.querySelector('.app-shell');
 const sidebarToggle = document.querySelector('#sidebar-toggle');
-const themeQuickToggle = document.querySelector('#theme-quick-toggle');
+const themeQuickToggle = document.querySelector('#login-theme');
 const brandAvatar = document.querySelector('#brand-avatar');
 const sidebarBanner = document.querySelector('#sidebar-banner');
 const loginScreen = document.querySelector('#login-screen');
@@ -118,8 +120,12 @@ function toast(message, kind = 'success') {
   }, 3000);
 }
 
-async function refresh({ render = true } = {}) {
-  const snapshot = await api.getSnapshot();
+async function refresh({ render = true, signal, onRetry } = {}) {
+  const snapshot = await api.getSnapshot({ signal, onRetry });
+  if (signal?.aborted) return;
+  if (!Array.isArray(snapshot?.legions) || !Array.isArray(snapshot.members)) {
+    throw new Error('Máy chủ chưa trả về dữ liệu đội hình hợp lệ.');
+  }
   const legionNames = new Map([
     ['l1', 'Đoàn Mid'],
     ['l2', 'Đoàn Cánh'],
@@ -213,9 +219,10 @@ function overviewActions() {
 }
 
 function renderOverview() {
+  const tet = getTheme() === 'tet';
   return `
     <section class="page overview-page" id="capture-surface">
-      <header class="page-header overview-actions-only"><div class="header-actions">${overviewActions()}</div></header>
+      ${tet ? '' : `<header class="page-header overview-actions-only"><div class="header-actions">${overviewActions()}</div></header>`}
 
       <div class="overview-layout">
         <section class="legion-stack">
@@ -225,6 +232,16 @@ function renderOverview() {
               <h2>Danh sách đoàn</h2>
             </div>
             <span class="muted-text">PT tối đa ${PARTY_CAPACITY} người · Position 1–${PARTY_CAPACITY}</span>
+            ${tet ? `
+              <div class="spring-sky" aria-hidden="true" data-html2canvas-ignore>
+                <b class="mai-drift"></b>
+                <img src="assets/tet-lantern.svg" alt="">
+                <img src="assets/tet-silk.svg" alt="">
+                <i></i><i></i><i></i><i></i>
+                <img src="assets/tet-silk.svg" alt="">
+                <img src="assets/tet-lantern.svg" alt="">
+              </div>
+              <div class="header-actions">${overviewActions()}</div>` : ''}
           </div>
           ${state.snapshot.legions.map(renderLegion).join('')}
         </section>
@@ -242,20 +259,29 @@ function renderOverview() {
               ${state.snapshot.globalNotes.slice(0, 6).map((note) => `<div class="note-line"><span>•</span><p>${e(note)}</p></div>`).join('') || '<p class="empty-copy">Chưa có ghi chú chung.</p>'}
             </div>
           </section>
-          ${renderMemberPool()}
+          ${renderMemberPool(tet)}
         </aside>
       </div>
     </section>
   `;
 }
 
-function renderMemberPool() {
+function renderMemberPool(tet) {
   const members = state.snapshot.members || [];
   const factions = state.snapshot.factions || [];
   const selectedFaction = factions.find((faction) => faction.id === state.memberPoolFaction);
   const selectedFactionColor = /^#[0-9a-f]{6}$/i.test(selectedFaction?.color || '') ? selectedFaction.color : '';
   return `
     <section class="member-pool-card">
+      ${tet ? `<div class="pool-guardians" aria-hidden="true" data-html2canvas-ignore>
+        <div class="pool-sky">
+          <span></span><i></i><i></i><i></i><span></span>
+        </div>
+        <svg width="100%" height="100%">
+          <rect width="100%" height="100%" rx="18" pathLength="100"/>
+          <rect width="100%" height="100%" rx="18" pathLength="100"/>
+        </svg>
+      </div>` : ''}
       <div class="member-pool-head">
         <div>
           <span class="section-kicker">THÀNH VIÊN</span>
@@ -351,7 +377,7 @@ function applyMemberPoolFilter() {
   const count = root.querySelector('#member-pool-count');
   if (count) {
     count.textContent = filter || ptFilter || query ? `${visible}/${items.length}` : String(visible);
-    count.title = filter || query ? `Đang hiển thị ${visible} trên ${items.length} thành viên` : `${visible} thành viên`;
+    count.title = filter || ptFilter || query ? `Đang hiển thị ${visible} trên ${items.length} thành viên` : `${visible} thành viên`;
   }
 
   const emptyState = root.querySelector('#member-pool-empty');
@@ -377,6 +403,9 @@ function renderLegion(legion) {
             <p>${legion.parties.length} PT · ${total}/${capacity} thành viên</p>
           </div>
         </div>
+        ${getTheme() === 'tet' ? `<div class="legion-lights" aria-hidden="true" data-html2canvas-ignore>
+          <b class="mai-drift"></b><span></span><i></i><i></i><span></span>
+        </div>` : ''}
         <div class="legion-header-actions">
           <button class="btn small secondary legion-capture-btn" data-action="capture-legion" data-legion-id="${legion.id}" title="Chụp riêng ${e(legion.name)}">▣ Chụp Đoàn</button>
           <div class="legion-capacity"><span>${total}</span><small>/ ${capacity}</small></div>
@@ -576,7 +605,7 @@ function renderSettings() {
       ${pageHeader('Cài đặt', 'Quản lý giao diện và các danh mục có thể mở rộng. Chức vụ không bị hard-code chỉ ở Bang Chúng và Lead.', '')}
       <div class="settings-card theme-settings-card">
         <div class="settings-head">
-          <div><span class="section-kicker">GIAO DIỆN</span><h2>Theme</h2><p>Chọn Dark mode hoặc White mode. Lựa chọn được lưu trên trình duyệt và không cần backend.</p></div>
+          <div><span class="section-kicker">GIAO DIỆN</span><h2>Theme</h2><p>Chọn giao diện Tết, tối, sáng hoặc pastel. Lựa chọn được lưu trên trình duyệt này.</p></div>
         </div>
         <div class="theme-choice-grid">
           <button class="theme-choice ${getTheme() === 'dark' ? 'active' : ''}" data-action="set-theme" data-theme-value="dark">
@@ -591,9 +620,9 @@ function renderSettings() {
             <span class="theme-preview pastel-preview"><i></i><i></i><i></i></span>
             <span><strong>Pastel mode</strong><small>Hồng kem, lavender và xanh baby</small></span>
           </button>
-          <button class="theme-choice ${getTheme() === 'christmas' ? 'active' : ''}" data-action="set-theme" data-theme-value="christmas">
-            <span class="theme-preview christmas-preview"><i></i><i></i><i></i></span>
-            <span><strong>Giáng sinh 🎄</strong><small>Đỏ nhung, vàng ấm và tuyết rơi</small></span>
+          <button class="theme-choice ${getTheme() === 'tet' ? 'active' : ''}" data-action="set-theme" data-theme-value="tet">
+            <span class="theme-preview tet-preview"><i></i><i></i><i></i></span>
+            <span><strong>Xuân Đinh Mùi 2027</strong><small>Đèn lồng, pháo hoa và thư chúc Tết</small></span>
           </button>
         </div>
         <div class="accent-picker">
@@ -745,7 +774,8 @@ async function handleAction(ev) {
       const selected = setTheme(btn.dataset.themeValue);
       updateThemeToggle(themeQuickToggle);
       renderPage();
-      return toast(selected === 'pastel' ? 'Đã chuyển sang Pastel mode.' : selected === 'light' ? 'Đã chuyển sang White mode.' : 'Đã chuyển sang Dark mode.');
+      const names = { tet: 'Xuân Đinh Mùi', pastel: 'Pastel mode', light: 'White mode', dark: 'Dark mode' };
+      return toast(`Đã chuyển sang ${names[selected]}.`);
     }
     if (action === 'set-accent') {
       const selected = setAccent(btn.dataset.accentValue);
@@ -783,61 +813,76 @@ function confirmReset() {
   });
 }
 
-function renderServerState({ title, message, retry = false, loading = false }) {
+const localApi = API_BASE_URL === '/api';
+const staticPreview = ['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '3000';
+let initialLoad;
+
+function renderServerState({ title, message, loading = false }) {
   root.innerHTML = `
     <section class="server-state" aria-live="polite">
       <div class="server-state-card">
         <div class="server-state-icon ${loading ? 'loading' : 'error'}">${loading ? '<span class="server-spinner"></span>' : '!'}</div>
         <div>
-          <span class="section-kicker">SERVER</span>
+          <span class="section-kicker">${localApi ? 'MÁY CHỦ CỤC BỘ' : 'MÁY CHỦ TRỰC TUYẾN'}</span>
           <h2>${e(title)}</h2>
           <p id="server-state-message">${e(message)}</p>
-          ${loading ? '<div class="server-wake-progress"><i id="server-wake-progress"></i></div><small id="server-wake-detail">Đang gửi yêu cầu kiểm tra máy chủ…</small>' : ''}
+          ${staticPreview ? '<a class="server-local-link" href="http://127.0.0.1:3001/" rel="noreferrer">Mở bản trên máy nếu đã chạy START-WEB.bat</a>' : ''}
         </div>
-        ${retry ? '<button class="btn primary" id="retry-server">Thử lại</button>' : ''}
+        <button class="btn primary" id="retry-server">${loading ? 'Thử lại ngay' : 'Thử lại'}</button>
       </div>
     </section>
   `;
-  if (retry) root.querySelector('#retry-server')?.addEventListener('click', initializeApp);
-}
-
-function updateWakeProgress({ attempt, elapsed, timeout, ready = false }) {
-  const percent = ready ? 100 : Math.min(96, Math.max(4, (elapsed / timeout) * 100));
-  const progress = root.querySelector('#server-wake-progress');
-  const detail = root.querySelector('#server-wake-detail');
-  const message = root.querySelector('#server-state-message');
-  if (progress) progress.style.width = `${percent}%`;
-  if (detail) detail.textContent = ready
-    ? 'Máy chủ đã sẵn sàng. Đang tải dữ liệu…'
-    : `Đang đánh thức máy chủ · lần kiểm tra ${attempt} · đã chờ ${Math.ceil(elapsed / 1000)} giây`;
-  if (message && elapsed >= 12000 && !ready) message.textContent = 'Render đang khởi động lại dịch vụ. Quá trình này có thể mất khoảng 30–60 giây.';
+  root.querySelector('#retry-server').addEventListener('click', initializeApp);
 }
 
 async function initializeApp() {
+  if (API_MODE !== 'backend') {
+    try { await refresh(); }
+    catch (error) { root.innerHTML = `<div class="fatal-error">${e(error.message)}</div>`; }
+    return;
+  }
+
+  initialLoad?.abort();
+  const controller = new AbortController();
+  initialLoad = controller;
+  const { signal } = controller;
+  const timeout = setTimeout(() => controller.abort(), localApi ? 15000 : 60000);
+  renderServerState({
+    title: 'Đang tải đội hình…',
+    message: 'Đang lấy danh sách đoàn và thành viên.',
+    loading: true
+  });
   try {
-    if (API_MODE === 'backend') {
-      renderServerState({
-        title: 'Đang kết nối đến server...',
-        message: 'Server đang khởi động, vui lòng chờ một chút...',
-        loading: true
-      });
-      await api.waitUntilReady(updateWakeProgress);
-    }
-    await refresh();
+    // The authenticated snapshot validates the session and loads the data in one request.
+    await refresh({
+      signal,
+      onRetry: (attempt, delay) => {
+        if (initialLoad !== controller) return;
+        root.querySelector('#server-state-message').textContent =
+          `Chưa tải được đội hình. Tự thử lại lần ${attempt} sau ${Math.ceil(delay / 1000)} giây.`;
+      }
+    });
   } catch (error) {
-    if (API_MODE === 'backend') {
-      renderServerState({
-        title: 'Không thể kết nối đến server',
-        message: 'Vui lòng thử lại. Server Render có thể cần thêm thời gian để khởi động.',
-        retry: true
-      });
-      return;
+    if (initialLoad !== controller || !getAuthToken()) return;
+    let message = error.message;
+    if (error.status === 429) message = 'Máy chủ đang giới hạn kết nối. Hãy thử lại sau vài phút.';
+    else if (signal.aborted || error.code === 'SERVER_UNREACHABLE' || error instanceof TypeError) {
+      message = localApi
+        ? 'Kiểm tra cửa sổ START-WEB.bat và kết nối tới MongoDB rồi thử lại.'
+        : 'Máy chủ trực tuyến chưa phản hồi. Hãy kiểm tra kết nối và thử lại.';
     }
-    root.innerHTML = `<div class="fatal-error"><h2>Không thể khởi tạo Guild Manager</h2><p>${e(error.message || 'Có lỗi xảy ra.')}</p></div>`;
+    renderServerState({ title: 'Chưa tải được đội hình', message });
+  } finally {
+    clearTimeout(timeout);
+    if (initialLoad === controller) initialLoad = null;
   }
 }
 
 function showLogin(message = '') {
+  stopLoginFlight();
+  initialLoad?.abort();
+  initialLoad = null;
+  root.replaceChildren();
   clearAuth();
   state.snapshot = null;
   document.body.classList.remove('is-authenticated');
@@ -864,20 +909,31 @@ loginForm?.addEventListener('submit', async (event) => {
   if (submit.disabled) return;
   const error = document.querySelector('#login-error');
   submit.disabled = true;
-  submit.innerHTML = 'Đang đăng nhập…';
+  const username = document.querySelector('#login-username');
+  const password = document.querySelector('#login-password');
+  username.readOnly = password.readOnly = true;
   error.textContent = '';
   try {
-    const session = await login(document.querySelector('#login-username').value.trim(), document.querySelector('#login-password').value);
+    if (API_MODE === 'backend') {
+      submit.textContent = 'Đang kết nối…';
+      await api.waitUntilReady(({ attempt, retrying }) => {
+        if (retrying || attempt > 1) submit.textContent = 'Đang chờ máy chủ…';
+      });
+    }
+    submit.textContent = 'Đang đăng nhập…';
+    const session = await login(username.value.trim(), password.value);
     saveAuth(session);
-    setTheme('christmas');
-    updateThemeToggle(themeQuickToggle);
-    document.querySelector('#login-password').value = '';
+    password.value = '';
+    password.type = 'password';
+    document.querySelector('#toggle-password').setAttribute('aria-label', 'Hiện mật khẩu');
     await enterApp();
+    if (state.snapshot && getAuthToken()) playLoginFlight();
   } catch (err) {
     error.textContent = err.message || 'Không thể đăng nhập.';
   } finally {
+    username.readOnly = password.readOnly = false;
     submit.disabled = false;
-    submit.innerHTML = '<span class="login-button-heart">♡</span> Đăng nhập <span>→</span>';
+    submit.textContent = 'Đăng nhập';
   }
 });
 
@@ -886,7 +942,6 @@ document.querySelector('#toggle-password')?.addEventListener('click', (event) =>
   input.type = input.type === 'password' ? 'text' : 'password';
   event.currentTarget.setAttribute('aria-label', input.type === 'password' ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
 });
-document.querySelector('#login-theme')?.addEventListener('click', () => toggleTheme());
 document.querySelector('#logout-button')?.addEventListener('click', () => showLogin('Bạn đã đăng xuất an toàn.'));
 window.addEventListener('auth:required', (event) => showLogin(event.detail?.message || 'Phiên đăng nhập đã hết hạn.'));
 

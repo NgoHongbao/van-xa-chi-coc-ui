@@ -11,12 +11,16 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
 };
 
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const requested = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    if (!['index.html', 'hoa-long.html'].includes(requested) && !/^(assets|css|js)\//.test(requested)) throw new Error('Not found');
+    if (requested.includes('\\') || requested.split('/').includes('..')) throw new Error('Forbidden');
     const file = resolve(root, requested);
     if (file !== root && !file.startsWith(`${root}${sep}`)) throw new Error('Forbidden');
     const info = await stat(file);

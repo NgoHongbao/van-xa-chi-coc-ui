@@ -58,15 +58,6 @@
   }
 
   .mobile-menu-expanded .sidebar-footer { padding: 6px 0 0; }
-  .sidebar .sidebar-letter-wrap .sidebar-christmas-letter {
-    width: 100%;
-    height: auto;
-    min-height: 44px;
-    padding: 5px 8px;
-    margin: 0;
-  }
-
-  .sidebar .sidebar-christmas-letter > span:nth-child(2),
   .sidebar .sidebar-footer .user-chip > div:last-child { display: block; }
 
   .page-header { gap: 12px; }

@@ -23,15 +23,19 @@ function saveCanvas(canvas, filename) {
 
 function screenshotBackground() {
   const theme = document.documentElement.dataset.theme;
+  if (theme === 'tet') return '#470710';
   if (theme === 'pastel') return '#f8eaf1';
   return theme === 'light' ? '#f3f6fb' : '#080b14';
 }
 
-async function renderCanvas(element, options = {}) {
+async function renderCanvas(element) {
   if (typeof window.html2canvas !== 'function') throw new Error('Không tải được thư viện chụp trang.');
+  // Measure the final element in html2canvas's desktop viewport. The live
+  // mobile layout has taller controls and would leave a cropped or blank edge.
+  const scale = Math.min(2, window.devicePixelRatio || 1.5);
   return window.html2canvas(element, {
     backgroundColor: screenshotBackground(),
-    scale: Math.min(2, window.devicePixelRatio || 1.5),
+    scale: Math.min(scale, Math.sqrt(14500000 / (element.offsetWidth * element.offsetHeight))),
     useCORS: true,
     logging: false,
     scrollX: 0,
@@ -40,7 +44,8 @@ async function renderCanvas(element, options = {}) {
       freezePastelFactionCards(clonedDocument);
       sanitizeUnsupportedColors(clonedDocument.documentElement);
     },
-    ...options
+    windowWidth: element.scrollWidth,
+    windowHeight: element.scrollHeight
   });
 }
 
@@ -112,7 +117,7 @@ function sanitizeUnsupportedColors(clone) {
     'outline-color', 'text-decoration-color', 'box-shadow', 'text-shadow', 'fill', 'stroke'
   ];
   const theme = document.documentElement.dataset.theme;
-  const dark = theme === 'dark';
+  const dark = theme === 'dark' || theme === 'tet';
   const pastel = theme === 'pastel';
   const fallback = (property) => {
     if (property === 'color') return dark ? '#dce4f4' : pastel ? '#52394e' : '#263248';
@@ -146,6 +151,15 @@ function sanitizeUnsupportedColors(clone) {
 async function withClone(source, className, task) {
   const stage = createOffscreenStage();
   const clone = source.cloneNode(true);
+  if (className === 'capture-clone-mode') {
+    clone.classList.remove('sidebar-collapsed', 'mobile-menu-expanded');
+    clone.querySelector('.spring-sky')?.remove();
+  } else if (document.documentElement.dataset.theme === 'tet') {
+    const stamp = document.createElement('span');
+    stamp.className = 'spring-stamp';
+    stamp.textContent = 'Vạn Xà Chi Cốc　✦　Xuân Đinh Mùi 2027';
+    clone.querySelector('.legion-header').append(stamp);
+  }
   if (className) clone.classList.add(className);
   clone.classList.add('screenshot-static-clone', 'screenshot-color-safe');
   stripInteractiveState(clone);
@@ -178,12 +192,7 @@ export async function captureFullOverview({ root, toast }) {
 
   try {
     await withClone(surface, 'capture-clone-mode', async (clone) => {
-      const canvas = await renderCanvas(clone, {
-        width: clone.scrollWidth,
-        height: clone.scrollHeight,
-        windowWidth: clone.scrollWidth,
-        windowHeight: clone.scrollHeight
-      });
+      const canvas = await renderCanvas(clone);
       await saveCanvas(canvas, `guild-manager-tong-quan-${fileStamp()}.png`);
     });
     toast('Đã chụp toàn bộ trang Tổng quan.');
@@ -213,12 +222,7 @@ export async function captureLegion({ root, legionId, legionName, toast }) {
     // Render only the requested legion so the sidebar and surrounding overview
     // can never become part of the downloaded image.
     await withClone(legion, 'legion-screenshot-mode', async (clone) => {
-      const canvas = await renderCanvas(clone, {
-        width: clone.scrollWidth,
-        height: clone.scrollHeight,
-        windowWidth: clone.scrollWidth,
-        windowHeight: clone.scrollHeight
-      });
+      const canvas = await renderCanvas(clone);
       const safeName = (legionName || legionId)
         .toLowerCase()
         .replace(/[^a-z0-9à-ỹ]+/gi, '-')

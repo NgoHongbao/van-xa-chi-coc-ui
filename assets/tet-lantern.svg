@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 164" fill="none">
+  <defs>
+    <radialGradient id="silk" cx=".5" cy=".64" r=".72">
+      <stop stop-color="#ffce45"/><stop offset=".36" stop-color="#ff6011"/>
+      <stop offset=".68" stop-color="#e51803"/><stop offset=".9" stop-color="#a00406"/>
+      <stop offset="1" stop-color="#730200"/>
+    </radialGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#9e4006"/><stop offset=".2" stop-color="#ffad29"/>
+      <stop offset=".42" stop-color="#ffef98"/><stop offset=".69" stop-color="#ffa51a"/>
+      <stop offset=".85" stop-color="#b94409"/><stop offset="1" stop-color="#ffcf61"/>
+    </linearGradient>
+    <linearGradient id="thread">
+      <stop stop-color="#ab0c03"/><stop offset=".42" stop-color="#ff5016"/>
+      <stop offset=".57" stop-color="#ff2611"/><stop offset="1" stop-color="#830300"/>
+    </linearGradient>
+    <path id="ribs" d="M43 26C-8 33-8 94 43 98M45 26C17 34 17 90 45 98M48 26C39 38 39 86 48 98"/>
+    <path id="petal" d="M50 62C33 50 44 40 50 44C56 40 67 50 50 62"/>
+  </defs>
+  <path stroke="#ffce60" stroke-width="2.5" d="M50 0V116"/>
+  <circle cx="50" cy="9" r="4.5" fill="url(#gold)"/>
+  <path d="M31 29V19Q50 13 69 19V29Z" fill="url(#gold)" stroke="#ffe987"/>
+  <path d="M31 22Q50 17 69 22" stroke="#923000" stroke-width="3"/>
+  <rect x="3" y="24" width="94" height="75" rx="40" fill="url(#silk)" stroke="#ffbc46" stroke-width="2"/>
+  <g stroke="#7c0801" stroke-width="1.3" opacity=".55">
+    <use href="#ribs"/><use href="#ribs" transform="translate(100 0) scale(-1 1)"/>
+  </g>
+  <path d="M22 32Q50 25 78 32M22 91Q50 97 78 91" stroke="#ffcb5b" stroke-width="1.5"/>
+  <g fill="#ffe282" stroke="#ffed98" stroke-width="1" transform="translate(50 62) scale(.83) translate(-50 -62)">
+    <use href="#petal"/><use href="#petal" transform="rotate(72 50 62)"/>
+    <use href="#petal" transform="rotate(144 50 62)"/><use href="#petal" transform="rotate(216 50 62)"/>
+    <use href="#petal" transform="rotate(288 50 62)"/>
+    <circle cx="50" cy="62" r="5" fill="#ff6704"/>
+  </g>
+  <path d="M32 97Q50 100 68 97V105Q50 109 32 105Z" fill="url(#gold)" stroke="#ffda6d"/>
+  <circle cx="50" cy="113" r="5.5" fill="url(#gold)"/>
+  <path d="M45 119H55L59 160L53 157L51 163L47 159L41 162Z" fill="url(#thread)"/>
+  <rect x="43" y="120" width="14" height="6" rx="2" fill="url(#gold)"/>
+  <path d="M47 128L46 158M52 129L54 160" stroke="#ffb323"/>
+</svg>
