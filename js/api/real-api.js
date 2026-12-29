@@ -152,6 +152,9 @@ export const realApi = {
     failure.message = lastError?.status === 429
       ? 'Máy chủ đang giới hạn kết nối. Vui lòng đợi ít phút rồi thử lại.'
       : 'Chưa kết nối được với máy chủ. Vui lòng thử lại sau ít phút.';
+    if (['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) && location.port !== '3000') {
+      failure.message = 'Không kết nối được từ cổng này. Hãy chạy START-WEB.bat và đăng nhập ở trang tự mở.';
+    }
     throw failure;
   },
   async getSnapshot({ signal, onRetry } = {}) {

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -35,7 +36,10 @@ try {
   console.error('Không kết nối được MongoDB. Kiểm tra backend/.env và kết nối mạng.', error.name);
   process.exit(1);
 }
-web.listen(3001, '127.0.0.1', () => console.log('Guild Manager:', origin))
+web.listen(3001, '127.0.0.1', () => {
+  console.log('Guild Manager:', origin);
+  if (process.argv.includes('--open')) execFile('explorer.exe', [origin], { windowsHide: true });
+})
   .on('error', error => {
     console.error(error.code === 'EADDRINUSE' ? 'Cổng đã được sử dụng. Kiểm tra ' + origin : error.code);
     process.exit(1);

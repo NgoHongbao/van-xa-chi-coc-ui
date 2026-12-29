@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -32,5 +33,6 @@ createServer(async (request, response) => {
     response.end('Not found');
   }
 }).listen(3000, '127.0.0.1', () => {
-  console.log('Guild Manager: http://localhost:3000');
+  console.log('Guild Manager: http://127.0.0.1:3000');
+  if (process.argv.includes('--open')) execFile('explorer.exe', ['http://127.0.0.1:3000'], { windowsHide: true });
 });
