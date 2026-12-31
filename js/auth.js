@@ -41,7 +41,7 @@ export function clearAuth() {
 
 export async function login(username, password) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000);
+  const timer = setTimeout(() => controller.abort(), API_BASE_URL.startsWith('/') ? 15000 : 60000);
   let response;
   let body;
   try {

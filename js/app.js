@@ -1,4 +1,4 @@
-import { api, API_MODE, API_BASE_URL } from './api.js?v=tet-release1';
+import { api, API_MODE, API_BASE_URL } from './api.js?v=login-fast1';
 import { PARTY_CAPACITY } from './constants.js';
 import { assignmentAt } from './state/formation.js';
 import { escapeHtml as e, initials } from './utils/text.js?v=20261121-login-compat';
@@ -12,7 +12,7 @@ import { openMemberForm, openRoleModal, confirmDeleteMember } from './features/m
 import { openModal, closeModal } from './components/modal.js';
 import { bindSidebarToggle } from './features/sidebar.js?v=20261121-login-compat';
 import { initTheme, getTheme, setTheme, toggleTheme, updateThemeToggle, getAccent, setAccent } from './features/theme.js?v=tet28';
-import { login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-ready1';
+import { login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-fast1';
 
 const root = document.querySelector('#page-root');
 const modalRoot = document.querySelector('#modal-root');
@@ -903,6 +903,13 @@ async function enterApp() {
   await initializeApp();
 }
 
+// Wake the hosted API while the user types. Login doesn't depend on this probe.
+if (API_MODE === 'backend' && !getAuthToken() && navigator.onLine !== false) {
+  const probe = new AbortController();
+  const timeout = setTimeout(() => probe.abort(), 15000);
+  api.health(probe.signal).catch(() => {}).finally(() => clearTimeout(timeout));
+}
+
 loginForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const submit = document.querySelector('#login-submit');
@@ -913,15 +920,16 @@ loginForm?.addEventListener('submit', async (event) => {
   const password = document.querySelector('#login-password');
   username.readOnly = password.readOnly = true;
   error.textContent = '';
+  const slowLogin = setTimeout(() => {
+    submit.textContent = 'Đang chờ máy chủ…';
+  }, 5000);
   try {
-    if (API_MODE === 'backend') {
-      submit.textContent = 'Đang kết nối…';
-      await api.waitUntilReady(({ attempt, retrying }) => {
-        if (retrying || attempt > 1) submit.textContent = 'Đang chờ máy chủ…';
-      });
+    if (navigator.onLine === false && API_BASE_URL.startsWith('https://')) {
+      throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối mạng rồi thử lại.');
     }
     submit.textContent = 'Đang đăng nhập…';
     const session = await login(username.value.trim(), password.value);
+    clearTimeout(slowLogin);
     saveAuth(session);
     password.value = '';
     password.type = 'password';
@@ -931,6 +939,7 @@ loginForm?.addEventListener('submit', async (event) => {
   } catch (err) {
     error.textContent = err.message || 'Không thể đăng nhập.';
   } finally {
+    clearTimeout(slowLogin);
     username.readOnly = password.readOnly = false;
     submit.disabled = false;
     submit.textContent = 'Đăng nhập';
