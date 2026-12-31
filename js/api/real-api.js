@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '../config.js?v=20260818-render-api1';
-import { getAuthToken, clearAuth } from '../auth.js?v=login-fast1';
+import { getAuthToken, clearAuth } from '../auth.js?v=login-ready2';
 
 const DEFAULT_RETRY_DELAY = 2500;
 const MAX_RETRIES = 3;
@@ -143,7 +143,7 @@ export const realApi = {
         clearTimeout(timer);
       }
       const remaining = WAKE_TIMEOUT - (Date.now() - startedAt);
-      const delay = Math.max(lastError.retryMs || 0, Math.min(5000 * 2 ** (attempt - 1), 20000));
+      const delay = Math.max(lastError.retryMs || 0, Math.min(15000 * 2 ** (attempt - 1), 30000));
       if (delay >= remaining) break;
       onProgress({ attempt, elapsed: Date.now() - startedAt, timeout: WAKE_TIMEOUT, retrying: true });
       await wait(delay);
