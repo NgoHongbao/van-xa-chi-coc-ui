@@ -95,13 +95,35 @@ test('a network failure on login allows a manual retry without reloading the pag
     if (++attempts === 1) return route.abort();
     return route.fulfill({ json: { token: 'recovered' } });
   } });
+  await page.clock.install();
   await page.click('#login-submit');
   await page.waitForSelector('#login-submit:enabled');
   assert.match(await page.textContent('#login-error'), /kết nối/);
   assert.equal(attempts, 1);
   await page.click('#login-submit');
   await page.waitForSelector('.overview-page');
+  await page.clock.fastForward(31000);
   assert.equal(calls.at(-1).headers().authorization, 'Bearer recovered');
+  assert.equal(await page.locator('#login-error a').count(), 0);
+});
+
+test('a blocked request offers a public check and rechecks once without replaying login', async t => {
+  const { page, calls } = await openLogin(t, { login: route => route.abort() });
+  await page.clock.install();
+  await page.click('#login-submit');
+  const link = page.locator('#login-error a');
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'), 'https://van-xa-chi-coc-api.onrender.com/api/health');
+  assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  assert.ok(await page.isEnabled('#login-submit'));
+  await page.clock.fastForward(30001);
+  await page.getByText(/Đã kết nối lại/).waitFor();
+  assert.equal(await link.count(), 0);
+  await page.clock.fastForward(90000);
+  assert.deepEqual(paths(calls), ['GET /api/health', 'POST /api/auth/login', 'GET /api/health']);
+  assert.equal(calls.at(-1).headers().authorization, undefined);
+  assert.equal(calls.at(-1).postData(), null);
+  assert.equal(await page.inputValue('#login-password'), 'test password');
 });
 
 test('rejected or rate-limited logins leave the form editable and never resend', async t => {
@@ -112,6 +134,7 @@ test('rejected or rate-limited logins leave the form editable and never resend',
     await page.click('#login-submit');
     await page.waitForSelector('#login-submit:enabled');
     assert.match(await page.textContent('#login-error'), message);
+    assert.equal(await page.locator('#login-error a').count(), code === 503 ? 1 : 0);
     assert.ok(await page.isEditable('#login-password'));
     assert.ok(await page.isEditable('#login-username'));
   }

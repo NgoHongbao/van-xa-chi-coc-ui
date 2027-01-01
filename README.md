@@ -22,6 +22,7 @@ Khi đã có phiên, trang gọi trực tiếp `GET /api/snapshot` để xác th
 - Khi mở trang mà chưa có phiên, trình duyệt gọi `GET /api/health` một lần trong nền để khởi động API Render. Lần gọi này không gửi tài khoản, mật khẩu hay mã phiên.
 - Bấm **Đăng nhập** sẽ hủy yêu cầu nền còn chờ và gửi ngay một `POST /api/auth/login`, kể cả khi `/health` lỗi. Trang không tự gửi lại mật khẩu.
 - Nếu đăng nhập mất hơn 2 giây, nút **Hủy** cho phép dừng chờ và thử lại mà vẫn giữ nội dung đã nhập. Trang tự mở lại biểu mẫu khi mất mạng hoặc quá thời hạn 60 giây trên Render, 15 giây trên máy.
+- Khi mất kết nối với API Render, có thể bấm **Mở máy chủ** để hoàn tất xác minh trong tab mới nếu được yêu cầu. Khi thấy `"status":"ok"`, quay lại tab cũ và bấm **Đăng nhập**. Nếu bạn chưa thử lại, trang kiểm tra `/health` thêm một lần sau 30 giây và báo khi kết nối đã phục hồi. Khi API trả rõ mã 401 hoặc 429, trang không tự kiểm tra lại.
 - Khi tải đội hình, trang tự thử lại tối đa 3 lần cho lỗi kết nối tạm thời, với thời hạn tổng cộng 15 giây trên máy hoặc 60 giây cho Render. Nút **Thử lại ngay** hủy lượt tải cũ. Lỗi kết nối giữ nguyên phiên, còn HTTP 401 đưa người dùng về đăng nhập.
 - Không có cron, interval hay keep-alive ping để giữ Render thức.
 

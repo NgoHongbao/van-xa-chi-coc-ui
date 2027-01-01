@@ -130,6 +130,7 @@ body.is-authenticated #login-screen,#login-screen::before,#login-screen::after {
 .tet-options {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0;font-size:12px}
 #login-theme {color:#ffdd8b;text-decoration:underline}
 .tet-error {color:#fff5b0;margin-bottom:12px}
+.tet-error a {color:inherit;text-decoration:underline;font-weight:700}
 .tet-login-actions {display:flex;gap:10px}
 #login-cancel {
   flex:none; padding:0 16px; border:1px solid #ffdd8b; border-radius:14px;

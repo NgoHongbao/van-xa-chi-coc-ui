@@ -1,4 +1,4 @@
-import { api, API_MODE, API_BASE_URL } from './api.js?v=login-direct1';
+import { api, API_MODE, API_BASE_URL } from './api.js?v=login-direct2';
 import { PARTY_CAPACITY } from './constants.js';
 import { assignmentAt } from './state/formation.js';
 import { escapeHtml as e, initials } from './utils/text.js?v=20261121-login-compat';
@@ -12,7 +12,7 @@ import { openMemberForm, openRoleModal, confirmDeleteMember } from './features/m
 import { openModal, closeModal } from './components/modal.js';
 import { bindSidebarToggle } from './features/sidebar.js?v=20261121-login-compat';
 import { initTheme, getTheme, setTheme, toggleTheme, updateThemeToggle, getAccent, setAccent } from './features/theme.js?v=tet28';
-import { warmLogin, login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-direct1';
+import { warmLogin, login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-direct2';
 
 const root = document.querySelector('#page-root');
 const modalRoot = document.querySelector('#modal-root');
@@ -902,10 +902,31 @@ async function enterApp() {
   await initializeApp();
 }
 
+let recoveryTimer;
+function offerLoginRecovery(message) {
+  // Cross-origin challenges can look like a network error. Let the user open
+  // the public endpoint as a page, without sending credentials or a token.
+  const link = document.createElement('a');
+  link.href = `${API_BASE_URL}/health`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Mở máy chủ';
+  message.append(' ', link, ' và xác minh nếu được yêu cầu. Khi thấy “ok”, quay lại đây và bấm Đăng nhập.');
+  recoveryTimer = setTimeout(async () => {
+    if (!link.isConnected) return;
+    const connected = await warmLogin();
+    // A new submission can replace this message while the check is in flight.
+    if (connected && link.isConnected) {
+      message.textContent = 'Đã kết nối lại. Bạn có thể bấm Đăng nhập.';
+    }
+  }, 30000);
+}
+
 loginForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const submit = document.querySelector('#login-submit');
   if (submit.disabled) return;
+  clearTimeout(recoveryTimer);
   const cancel = document.querySelector('#login-cancel');
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -930,7 +951,10 @@ loginForm?.addEventListener('submit', async (event) => {
     await enterApp();
     if (state.snapshot && getAuthToken()) playLoginFlight();
   } catch (err) {
-    if (!controller.signal.aborted) error.textContent = err.message || 'Không thể đăng nhập.';
+    if (!controller.signal.aborted) {
+      error.textContent = err.message || 'Không thể đăng nhập.';
+      if (err.code === 'SERVER_UNREACHABLE') offerLoginRecovery(error);
+    }
   } finally {
     clearTimeout(slowLogin);
     cancel.removeEventListener('click', abort);

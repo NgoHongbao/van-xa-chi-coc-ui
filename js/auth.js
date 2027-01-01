@@ -44,20 +44,27 @@ export function clearAuth() {
 
 // Start waking the hosted API while the form is open. Never gate login on this GET.
 export async function warmLogin() {
-  if (!hosted || warmup || getAuthToken() || globalThis.navigator?.onLine === false) return;
+  if (!hosted || warmup || getAuthToken() || globalThis.navigator?.onLine === false) return false;
   warmup = new AbortController();
   const timer = setTimeout(() => warmup.abort(), 30000);
   try {
-    await fetch(`${API_BASE_URL}/health`, {
+    const response = await fetch(`${API_BASE_URL}/health`, {
       signal: warmup.signal, credentials: 'omit', cache: 'no-store',
       headers: { Accept: 'application/json' }
     });
+    return response.ok && (await response.json())?.status === 'ok';
   } catch {
-    // A failed or cancelled warmup says nothing about the login endpoint.
+    return false;
   } finally {
     clearTimeout(timer);
     warmup = null;
   }
+}
+
+function unavailable(message) {
+  const error = new Error(message);
+  if (hosted) error.code = 'SERVER_UNREACHABLE';
+  return error;
 }
 
 export async function login(username, password, signal) {
@@ -88,16 +95,18 @@ export async function login(username, password, signal) {
     if (hosted && ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) && location.port !== '3000') {
       throw new Error('Cổng này không hỗ trợ đăng nhập. Hãy mở trang bằng START-WEB.bat.');
     }
-    throw new Error(controller.signal.aborted
-      ? 'Máy chủ phản hồi quá lâu. Vui lòng thử đăng nhập lại.'
-      : 'Mất kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.');
+    throw unavailable(controller.signal.aborted
+      ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.'
+      : 'Mất kết nối với máy chủ. Hãy kiểm tra mạng.');
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', abort);
     if (hosted) globalThis.removeEventListener?.('offline', abort);
   }
   if (response.status === 429) throw new Error('Máy chủ đang giới hạn lượt đăng nhập. Vui lòng đợi ít phút rồi thử lại.');
-  if (response.status >= 500) throw new Error('Máy chủ đăng nhập tạm thời chưa sẵn sàng. Vui lòng thử lại sau.');
+  if (response.status >= 500 || (response.ok && response.headers.get('content-type')?.includes('text/html'))) {
+    throw unavailable('Máy chủ tạm thời gặp lỗi. Vui lòng thử lại sau.');
+  }
   if (!response.ok) throw new Error(body?.message || 'Không thể đăng nhập.');
   if (typeof body?.token !== 'string' || !body.token) {
     throw new Error('Máy chủ không trả về phiên đăng nhập hợp lệ. Vui lòng thử lại.');
