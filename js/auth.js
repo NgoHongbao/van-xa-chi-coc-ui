@@ -2,7 +2,10 @@ import { API_BASE_URL } from './config.js?v=20260818-render-api1';
 
 const TOKEN_KEY = 'guild-manager-auth-token';
 const USER_KEY = 'guild-manager-auth-user';
+const hosted = API_BASE_URL.startsWith('https://');
+const offlineMessage = 'Thiết bị đang ngoại tuyến. Hãy kết nối mạng rồi thử lại.';
 let activeSession = null;
+let warmup;
 
 export function getAuthToken() {
   if (activeSession) return activeSession.token;
@@ -39,26 +42,59 @@ export function clearAuth() {
   } catch { /* The browser may block storage. */ }
 }
 
-export async function login(username, password) {
+// Start waking the hosted API while the form is open. Never gate login on this GET.
+export async function warmLogin() {
+  if (!hosted || warmup || getAuthToken() || globalThis.navigator?.onLine === false) return;
+  warmup = new AbortController();
+  const timer = setTimeout(() => warmup.abort(), 30000);
+  try {
+    await fetch(`${API_BASE_URL}/health`, {
+      signal: warmup.signal, credentials: 'omit', cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+  } catch {
+    // A failed or cancelled warmup says nothing about the login endpoint.
+  } finally {
+    clearTimeout(timer);
+    warmup = null;
+  }
+}
+
+export async function login(username, password, signal) {
+  warmup?.abort();
+  if (hosted && globalThis.navigator?.onLine === false) throw new Error(offlineMessage);
+  if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), API_BASE_URL.startsWith('/') ? 15000 : 60000);
+  const abort = () => controller.abort();
+  signal?.addEventListener('abort', abort, { once: true });
+  if (hosted) globalThis.addEventListener?.('offline', abort);
+  const timer = setTimeout(abort, hosted ? 60000 : 15000);
   let response;
   let body;
   try {
     response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      credentials: 'omit',
+      redirect: 'error',
       body: JSON.stringify({ username, password }),
       signal: controller.signal
     });
     body = await response.json().catch(() => null);
-    if (controller.signal.aborted) throw new Error('Login timed out');
+    if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
   } catch {
+    if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+    if (hosted && globalThis.navigator?.onLine === false) throw new Error(offlineMessage);
+    if (hosted && ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) && location.port !== '3000') {
+      throw new Error('Cổng này không hỗ trợ đăng nhập. Hãy mở trang bằng START-WEB.bat.');
+    }
     throw new Error(controller.signal.aborted
       ? 'Máy chủ phản hồi quá lâu. Vui lòng thử đăng nhập lại.'
-      : 'Mất kết nối với máy chủ đăng nhập. Vui lòng thử lại sau ít phút.');
+      : 'Mất kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.');
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+    if (hosted) globalThis.removeEventListener?.('offline', abort);
   }
   if (response.status === 429) throw new Error('Máy chủ đang giới hạn lượt đăng nhập. Vui lòng đợi ít phút rồi thử lại.');
   if (response.status >= 500) throw new Error('Máy chủ đăng nhập tạm thời chưa sẵn sàng. Vui lòng thử lại sau.');

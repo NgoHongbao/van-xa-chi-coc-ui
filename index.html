@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/christmas.css?v=3" />
   <link rel="stylesheet" href="css/guild-christmas.css?v=roster29" />
   <link rel="stylesheet" href="css/mobile.css?v=mail27" />
-  <link rel="stylesheet" href="css/tet.css?v=11" />
+  <link rel="stylesheet" href="css/tet.css?v=12" />
   <link rel="stylesheet" href="css/du-xuan.css?v=den-long2" />
   <script defer src="js/tet.js?v=7"></script>
   <script defer src="js/tet-album.js?v=1"></script>
@@ -68,7 +68,10 @@
         </div>
         <div class="tet-options"><span>Phiên chỉ tồn tại trong tab hiện tại</span><button id="login-theme" type="button">Đổi giao diện</button></div>
         <div class="tet-error" id="login-error" role="alert">Đang tải màn hình đăng nhập…</div>
-        <button class="tet-submit" id="login-submit" type="submit" aria-live="polite" disabled>Đăng nhập</button>
+        <div class="tet-login-actions">
+          <button class="tet-submit" id="login-submit" type="submit" aria-live="polite" disabled>Đăng nhập</button>
+          <button id="login-cancel" type="button" hidden>Hủy</button>
+        </div>
         <noscript>Bật JavaScript trong trình duyệt để đăng nhập.</noscript>
       </form>
       <small class="tet-security">Tết Sum Vầy</small>
@@ -180,6 +183,6 @@
     });
   </script>
   <script defer src="js/vendor/html2canvas-1.4.1.min.js"></script>
-  <script type="module" src="js/app.js?v=login-ready2" onerror="document.getElementById('login-error').textContent = 'Không tải được màn hình đăng nhập. Hãy tải lại trang hoặc mở bằng Safari hoặc Chrome.'"></script>
+  <script type="module" src="js/app.js?v=login-direct1" onerror="document.getElementById('login-error').textContent = 'Không tải được màn hình đăng nhập. Hãy tải lại trang hoặc mở bằng Safari hoặc Chrome.'"></script>
 </body>
 </html>

@@ -15,14 +15,25 @@ Guild Manager là web quản lý đội hình bang theo phong cách dark gaming 
 - Sidebar collapse/expand; khi ẩn main content full width.
 - Trang đăng nhập dùng Node.js, Express và MongoDB. Dữ liệu mẫu phục vụ phát triển giao diện.
 
-## Render sleep / wake UX
+## Đăng nhập khi máy chủ Render khởi động lại
 
 Khi đã có phiên, trang gọi trực tiếp `GET /api/snapshot` để xác thực phiên và tải đội hình. Máy chủ cục bộ ở cổng 3001 không cần đánh thức Render.
 
-- Khi đăng nhập, nút hiển thị **Đang kết nối…** hoặc **Đang chờ máy chủ…**.
-- Trước khi đăng nhập mới qua Render, trang kiểm tra `GET /api/health` trong tối đa 90 giây. Mỗi lần bấm đăng nhập chỉ gửi tối đa một yêu cầu `POST /api/auth/login`.
+- Khi mở trang mà chưa có phiên, trình duyệt gọi `GET /api/health` một lần trong nền để khởi động API Render. Lần gọi này không gửi tài khoản, mật khẩu hay mã phiên.
+- Bấm **Đăng nhập** sẽ hủy yêu cầu nền còn chờ và gửi ngay một `POST /api/auth/login`, kể cả khi `/health` lỗi. Trang không tự gửi lại mật khẩu.
+- Nếu đăng nhập mất hơn 2 giây, nút **Hủy** cho phép dừng chờ và thử lại mà vẫn giữ nội dung đã nhập. Trang tự mở lại biểu mẫu khi mất mạng hoặc quá thời hạn 60 giây trên Render, 15 giây trên máy.
 - Khi tải đội hình, trang tự thử lại tối đa 3 lần cho lỗi kết nối tạm thời, với thời hạn tổng cộng 15 giây trên máy hoặc 60 giây cho Render. Nút **Thử lại ngay** hủy lượt tải cũ. Lỗi kết nối giữ nguyên phiên, còn HTTP 401 đưa người dùng về đăng nhập.
 - Không có cron, interval hay keep-alive ping để giữ Render thức.
+
+### Kiểm thử đăng nhập
+
+Chạy từ thư mục gốc với Node.js 20 trở lên. Các kiểm thử trên Chromium dùng phản hồi giả lập, không cần tài khoản thật, MongoDB hay kết nối tới API Render.
+
+```bash
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node --test tests/login.test.cjs
+```
 
 ## Tech Stack
 

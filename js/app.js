@@ -1,4 +1,4 @@
-import { api, API_MODE, API_BASE_URL } from './api.js?v=login-ready2';
+import { api, API_MODE, API_BASE_URL } from './api.js?v=login-direct1';
 import { PARTY_CAPACITY } from './constants.js';
 import { assignmentAt } from './state/formation.js';
 import { escapeHtml as e, initials } from './utils/text.js?v=20261121-login-compat';
@@ -12,7 +12,7 @@ import { openMemberForm, openRoleModal, confirmDeleteMember } from './features/m
 import { openModal, closeModal } from './components/modal.js';
 import { bindSidebarToggle } from './features/sidebar.js?v=20261121-login-compat';
 import { initTheme, getTheme, setTheme, toggleTheme, updateThemeToggle, getAccent, setAccent } from './features/theme.js?v=tet28';
-import { login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-ready2';
+import { warmLogin, login, saveAuth, clearAuth, clearRememberedAuth, getAuthToken, getAuthUser } from './auth.js?v=login-direct1';
 
 const root = document.querySelector('#page-root');
 const modalRoot = document.querySelector('#modal-root');
@@ -23,7 +23,6 @@ const sidebarToggle = document.querySelector('#sidebar-toggle');
 const themeQuickToggle = document.querySelector('#login-theme');
 const brandAvatar = document.querySelector('#brand-avatar');
 const sidebarBanner = document.querySelector('#sidebar-banner');
-const loginScreen = document.querySelector('#login-screen');
 const loginForm = document.querySelector('#login-form');
 bindSidebarToggle({ shell: appShell, button: sidebarToggle });
 initTheme();
@@ -907,32 +906,23 @@ loginForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const submit = document.querySelector('#login-submit');
   if (submit.disabled) return;
+  const cancel = document.querySelector('#login-cancel');
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  cancel.addEventListener('click', abort);
   const error = document.querySelector('#login-error');
   submit.disabled = true;
+  submit.textContent = 'Đang đăng nhập…';
   const username = document.querySelector('#login-username');
   const password = document.querySelector('#login-password');
   username.readOnly = password.readOnly = true;
   error.textContent = '';
-  const slowLogin = setTimeout(() => {
-    submit.textContent = 'Đang chờ máy chủ…';
-  }, 5000);
+  const slowLogin = setTimeout(() => { cancel.hidden = false; }, 2000);
   try {
-    if (navigator.onLine === false && API_BASE_URL.startsWith('https://')) {
-      throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối mạng rồi thử lại.');
-    }
-    if (API_MODE === 'backend' && !localApi) {
-      clearTimeout(slowLogin);
-      await api.waitUntilReady(({ attempt, retrying }) => {
-        submit.textContent = retrying ? 'Đang chờ máy chủ…' : 'Đang kết nối…';
-        if (attempt > 1 || retrying) {
-          error.textContent = 'Máy chủ chưa sẵn sàng. Đang tự kết nối lại, tối đa 90 giây.';
-        }
-      });
-      error.textContent = '';
-    }
-    submit.textContent = 'Đang đăng nhập…';
-    const session = await login(username.value.trim(), password.value);
+    const session = await login(username.value.trim(), password.value, controller.signal);
+    if (controller.signal.aborted) return;
     clearTimeout(slowLogin);
+    cancel.hidden = true;
     saveAuth(session);
     password.value = '';
     password.type = 'password';
@@ -940,12 +930,15 @@ loginForm?.addEventListener('submit', async (event) => {
     await enterApp();
     if (state.snapshot && getAuthToken()) playLoginFlight();
   } catch (err) {
-    error.textContent = err.message || 'Không thể đăng nhập.';
+    if (!controller.signal.aborted) error.textContent = err.message || 'Không thể đăng nhập.';
   } finally {
     clearTimeout(slowLogin);
+    cancel.removeEventListener('click', abort);
+    cancel.hidden = true;
     username.readOnly = password.readOnly = false;
     submit.disabled = false;
     submit.textContent = 'Đăng nhập';
+    if (controller.signal.aborted) submit.focus();
   }
 });
 
@@ -959,4 +952,8 @@ window.addEventListener('auth:required', (event) => showLogin(event.detail?.mess
 
 document.querySelector('#login-submit').disabled = false;
 clearRememberedAuth();
-if (getAuthToken()) enterApp(); else showLogin();
+if (getAuthToken()) enterApp();
+else {
+  showLogin();
+  if (API_MODE === 'backend') warmLogin();
+}

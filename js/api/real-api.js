@@ -1,10 +1,8 @@
 import { API_BASE_URL } from '../config.js?v=20260818-render-api1';
-import { getAuthToken, clearAuth } from '../auth.js?v=login-ready2';
+import { getAuthToken, clearAuth } from '../auth.js?v=login-direct1';
 
 const DEFAULT_RETRY_DELAY = 2500;
 const MAX_RETRIES = 3;
-const WAKE_TIMEOUT = 90000;
-const WAKE_REQUEST_TIMEOUT = 30000;
 const localApi = API_BASE_URL === '/api';
 
 // Older mobile browsers support AbortController but not signal.throwIfAborted().
@@ -102,61 +100,7 @@ async function request(path, options = {}, retryOptions = {}) {
   throw connectionError(lastError);
 }
 
-// A plain public GET can wake Render without a CORS preflight or any credentials.
-async function health(signal) {
-  const response = await fetch(`${API_BASE_URL}/health`, { signal, credentials: 'omit' });
-  if (!response.ok) {
-    const error = new Error(`HTTP ${response.status}`);
-    error.status = response.status;
-    error.retryMs = retryAfter(response);
-    throw error;
-  }
-  const body = await response.json();
-  if (body?.status !== 'ok') throw new Error('Máy chủ chưa sẵn sàng.');
-  return body;
-}
-
 export const realApi = {
-  health,
-  waitUntilReady: async (onProgress = () => {}) => {
-    if (localApi) return;
-    const startedAt = Date.now();
-    let attempt = 0;
-    let lastError;
-    while (Date.now() - startedAt < WAKE_TIMEOUT) {
-      if (globalThis.navigator?.onLine === false) {
-        throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối mạng rồi thử lại.');
-      }
-      attempt += 1;
-      const elapsed = Date.now() - startedAt;
-      onProgress({ attempt, elapsed, timeout: WAKE_TIMEOUT });
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.min(WAKE_REQUEST_TIMEOUT, WAKE_TIMEOUT - elapsed));
-      try {
-        const result = await health(controller.signal);
-        onProgress({ attempt, elapsed: Date.now() - startedAt, timeout: WAKE_TIMEOUT, ready: true });
-        return result;
-      } catch (error) {
-        lastError = error;
-        if (error.status && !isRetryableStatus(error.status)) break;
-      } finally {
-        clearTimeout(timer);
-      }
-      const remaining = WAKE_TIMEOUT - (Date.now() - startedAt);
-      const delay = Math.max(lastError.retryMs || 0, Math.min(15000 * 2 ** (attempt - 1), 30000));
-      if (delay >= remaining) break;
-      onProgress({ attempt, elapsed: Date.now() - startedAt, timeout: WAKE_TIMEOUT, retrying: true });
-      await wait(delay);
-    }
-    const failure = connectionError(lastError);
-    failure.message = lastError?.status === 429
-      ? 'Máy chủ đang giới hạn kết nối. Vui lòng đợi ít phút rồi thử lại.'
-      : 'Chưa kết nối được với máy chủ. Vui lòng thử lại sau ít phút.';
-    if (['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) && location.port !== '3000') {
-      failure.message = 'Không kết nối được từ cổng này. Hãy chạy START-WEB.bat và đăng nhập ở trang tự mở.';
-    }
-    throw failure;
-  },
   async getSnapshot({ signal, onRetry } = {}) {
     const controller = signal ? null : new AbortController();
     const timer = controller && setTimeout(() => controller.abort(), localApi ? 15000 : 60000);
